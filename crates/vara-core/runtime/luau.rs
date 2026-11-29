@@ -34,19 +34,14 @@ impl Runtime {
         coroutine_lib.set("resume",async_fns.resume.clone())?;
         coroutine_lib.set("wrap",async_fns.wrap.clone())?;
 
-        let mut runtime = Self { 
+        Ok(Self { 
             vm: lua,
             args,
             scheduler,
-        };
-
-        match runtime.setup_standard_library() {
-            Ok(_) => Ok(runtime),
-            Err(err) => Err(format!("failed to initialise standard library\n{err}").into()),
-        }
+        })
     }
 
-    fn setup_standard_library(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+    pub fn setup_standard_library(&mut self) -> Result<(), Box<dyn std::error::Error>> {
 
         vara_stdlib::register_libaries(self)?;
 

@@ -79,9 +79,14 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
         Some(Commands::Run(args)) => {
             let path = args.path;
             let trailing_args = args.args;
-            let mut current = vara_runtime::Runtime::new(trailing_args)?;
-            
-            match current.run(&path).await {
+            let mut runtime = vara_runtime::Runtime::new(trailing_args)?;
+
+            match runtime.setup_standard_library() {
+                Ok(_) => {},
+                Err(err) => return Err(format!("failed to initialise standard library\n{err}").into()),
+            };
+
+            match runtime.run(&path).await {
                 Ok(_) => {},
                 Err(err) => return Err(format!("file {} failed to run\n{}", path.display(), err).into()),
             }
@@ -103,21 +108,26 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
 
         Some(Commands::Test(args)) => {
             let path = args.path;
-            let mut current = vara_runtime::Runtime::new(Vec::new())?;
+            let mut runtime = vara_runtime::Runtime::new(Vec::new())?;
             
-            match current.setup_test_library() {
+             match runtime.setup_standard_library() {
+                Ok(_) => {},
+                Err(err) => return Err(format!("failed to initialise standard library\n{err}").into()),
+            };
+
+            match runtime.setup_test_library() {
                 Ok(()) => {},
                 Err(err) => return Err(format!("failed to setup testing libraries:\n{}",err).into()),
             }
 
             if path.is_dir() {
-                match current.eval_test_dir(&path).await {
+                match runtime.eval_test_dir(&path).await {
                     Ok(exit_code) => return Ok(exit_code),
                     Err(err) => return Err(format!("failed to run tests {}:\n{}", path.display(), err).into()),
                 }
             }
 
-            match current.eval_test(&path).await {
+            match runtime.eval_test(&path).await {
                 Ok(exit_code) => return Ok(exit_code),
                 Err(err) => return Err(format!("failed to run tests {}:\n{}", path.display(), err).into()),
             }
