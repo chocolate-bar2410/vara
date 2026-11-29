@@ -28,7 +28,6 @@ pub fn get_configuration() -> Result<VaraConfig,Box<dyn std::error::Error>> {
         return Ok(get_default_config());
     };
 
-    println!("found config file");
     let config: VaraConfig = toml::from_str(&config_source)?;
 
     Ok(config)

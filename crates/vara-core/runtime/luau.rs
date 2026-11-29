@@ -1,4 +1,4 @@
-use mlua::{FromLua};
+use mlua::{ExternalError, FromLua, IntoLua};
 use mlua::{Lua, LuaOptions, StdLib};
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -41,26 +41,42 @@ impl Runtime {
         })
     }
 
-    pub fn setup_standard_library(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+    pub fn setup_standard_library(&mut self,ffi: bool,net: bool) -> Result<(), Box<dyn std::error::Error>> {
 
         vara_stdlib::register_libaries(self)?;
 
         let fs_lib = vara_files::get_module(&self.vm)?;
         let chrono_lib = vara_chrono::get_module(&self.vm)?;
         let media_lib = vara_media::get_module(&self.vm)?;
-        let net_lib = vara_net::get_module(&self.vm)?;
-        
         let colour_lib = vara_colour::get_module(&self.vm)?;
         let system_lib = vara_system::get_module(&self.vm,&self.args)?;
-        let ffi_lib = vara_ffi::get_module(&self.vm)?;
 
         self.vm.register_module("@vara/fs", fs_lib)?;
         self.vm.register_module("@vara/chrono", chrono_lib)?;
         self.vm.register_module("@vara/media", media_lib)?;
-        self.vm.register_module("@vara/net", net_lib)?;
         self.vm.register_module("@vara/colour", colour_lib)?;
         self.vm.register_module("@vara/system", system_lib)?;
-        self.vm.register_module("@vara/ffi", ffi_lib)?;
+
+        if net {
+            let net_lib = vara_net::get_module(&self.vm)?;
+            self.vm.register_module("@vara/net", net_lib)?;
+        } else {
+            self.vm.register_module("@vara/net", create_disabled_library(&self.vm,"WARNING: @vara/net IS NOT ENABLED.
+SET permissions.net = true in vara.toml TO ENABLE NETWORKING.
+THIS WILL ALLOW CODE TO ACCESS THE INTERNET.
+MAKE SURE YOU TRUST THIS CODE COMPLETELY.")?)?;
+        }
+
+        if ffi {
+            let ffi_lib = vara_ffi::get_module(&self.vm)?;
+            self.vm.register_module("@vara/ffi", ffi_lib)?;
+        } else {
+            self.vm.register_module("@vara/ffi", create_disabled_library(&self.vm,"WARNING: @vara/ffi IS NOT ENABLED.
+SET permissions.ffi = true in vara.toml TO ENABLE FOREIGN FUNCTION INTERFACE.
+THIS WILL ALLOW CODE TO RUN FOREIGN CODE FROM DYNAMIC LIBRARIES (.dll, .so, .dylib).
+MAKE SURE YOU TRUST THIS CODE COMPLETELY.")?)?;
+        }
+
 
         self.vm.globals().set(
             "require",
@@ -218,4 +234,23 @@ impl Runtime {
         }
     }
 
+}
+
+fn create_disabled_library(context: &mlua::Lua,message: &str) -> mlua::Result<mlua::Table>{
+    let lib = context.create_table()?;
+    let meta = context.create_table()?;
+
+    let message_value = message.into_lua(&context)?;
+
+    meta.set("__index", context.create_function(move |context: &mlua::Lua,_ : ()| -> mlua::Result<()> {
+        let mut multi = mlua::MultiValue::new();
+        multi.push_back(message_value.clone());
+
+        debug::warn(context, multi)?;
+        Err("Tried to access disabled library.".into_lua_err())
+    })?)?;
+
+    lib.set_metatable(Some(meta))?;
+
+    Ok(lib)
 }

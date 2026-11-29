@@ -147,7 +147,7 @@ pub async fn run_standalone(contents : Vec<u8>) -> Result<(), Box<dyn std::error
     let args = env::args().skip(1).collect::<Vec<_>>();
     let mut runtime = vara_runtime::Runtime::new(args)?;
 
-    match runtime.setup_standard_library() {
+    match runtime.setup_standard_library(true,true) {
         Ok(_) => {},
         Err(err) => return Err(format!("failed to initialise standard library\n{err}").into()),
     };

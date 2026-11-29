@@ -5,7 +5,7 @@ use std::process::ExitCode;
 
 use vara_core::runtime::luau as vara_runtime;
 
-use crate::compile;
+use crate::{compile, config};
 use crate::setup;
 fn get_style() -> styling::Styles {
     let accent = styling::Style::new().fg_color(Some(styling::RgbColor(0xb3, 0x7d, 0xf4).into()));
@@ -81,7 +81,9 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
             let trailing_args = args.args;
             let mut runtime = vara_runtime::Runtime::new(trailing_args)?;
 
-            match runtime.setup_standard_library() {
+            let config = config::get_configuration()?;
+
+            match runtime.setup_standard_library(config.permissions.ffi,config.permissions.net) {
                 Ok(_) => {},
                 Err(err) => return Err(format!("failed to initialise standard library\n{err}").into()),
             };
@@ -109,8 +111,9 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
         Some(Commands::Test(args)) => {
             let path = args.path;
             let mut runtime = vara_runtime::Runtime::new(Vec::new())?;
-            
-             match runtime.setup_standard_library() {
+            let config = config::get_configuration()?;
+
+            match runtime.setup_standard_library(config.permissions.ffi,config.permissions.net) {
                 Ok(_) => {},
                 Err(err) => return Err(format!("failed to initialise standard library\n{err}").into()),
             };
