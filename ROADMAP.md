@@ -1,6 +1,10 @@
 ## todo
 
 ### v0.4.0
+- [ ] configuration
+    - [ ] .toml config file
+    - [ ] directories
+    - [ ] permissions
 - [ ] standard library
     - [ ] FFI
         - [x] suffix
