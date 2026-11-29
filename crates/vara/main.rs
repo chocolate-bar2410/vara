@@ -4,9 +4,9 @@
 use std::process::ExitCode;
 
 mod cli;
-
 mod setup;
 mod compile;
+mod config;
 
 fn main() -> ExitCode {
     #[cfg(windows)]
