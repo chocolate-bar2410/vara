@@ -95,7 +95,7 @@ impl Audio {
                 None => std::f32::consts::FRAC_1_SQRT_2,
             };
 
-            let omega = 2.0 * (std::f32::consts::TAU * cutoff_hz) / audio.sample_rate as f32;
+            let omega = std::f32::consts::TAU * cutoff_hz / audio.sample_rate as f32;
             let intermediate = omega.div(2.0).tan();
 
             let norm_factor = 1.0/(1.0 + (intermediate / q_factor) + intermediate.powf(2.0));
