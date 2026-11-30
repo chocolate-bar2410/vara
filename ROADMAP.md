@@ -17,7 +17,10 @@
             - [ ] .ogg vorbis encoding
 
             - [ ] convolution
+
+        - [ ] spectrum
             - [ ] FFT
+            - [ ] convolution
 
             - [ ] time stretch
             - [ ] pitch shifting(phase vocoder)
