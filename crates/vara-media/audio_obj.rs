@@ -634,6 +634,9 @@ impl Audio {
                 enc.push_interleaved(&interleaved).map_err(|err|err.into_lua_err())?;
 
                 context.create_buffer(enc.finish())
+            },
+            "VORBIS" => {
+                unimplemented!()
             }
             
             _ =>return Err("encoding non .wav files is unimplemetned".into_lua_err())
