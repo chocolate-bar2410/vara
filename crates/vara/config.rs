@@ -1,8 +1,8 @@
 use std::{fs, path::PathBuf};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug,Deserialize)]
+#[derive(Debug,Deserialize,Serialize)]
 pub struct VaraConfig {
     #[serde(default)]
     pub permissions : ConfigPermissions,
@@ -10,7 +10,7 @@ pub struct VaraConfig {
     pub project : ConfigMain
 }
 
-#[derive(Default,Debug,Deserialize)]
+#[derive(Default,Debug,Deserialize,Serialize)]
 pub struct ConfigPermissions {
     #[serde(default)]
     pub ffi: bool,
@@ -18,7 +18,7 @@ pub struct ConfigPermissions {
     pub net: bool,
 }
 
-#[derive(Default,Debug,Deserialize)]
+#[derive(Default,Debug,Deserialize,Serialize)]
 pub struct ConfigMain{
     pub bin: Option<PathBuf>,
     pub test: Option<PathBuf>,

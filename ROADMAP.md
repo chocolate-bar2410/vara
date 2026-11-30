@@ -1,12 +1,12 @@
 ## todo
 
 ### v0.4.0
-- [ ] configuration
-    - [ ] .toml config file
-    - [ ] directories
-    - [ ] permissions
-- [ ] standard library
-    - [ ] FFI
+- [x] configuration
+    - [x] .toml config file
+    - [x] directories
+    - [x] permissions
+- [x] standard library
+    - [x] FFI
         - [x] suffix
         - [x] DLL loading
         - [x] calling from C ABI
@@ -19,19 +19,17 @@
             - [ ] larger decoding support (.mp3, .m4a)
             - [ ] .ogg vorbis encoding
             - [ ] convolution
-    - [ ] system
-        - [ ] gpu
-            - [ ] gpu picking
-            - [ ] compute shaders
+            - [ ] phase vocoder
+            - [ ] FFT
+            - [ ] LPC
+            - [ ] spectral envelope
 
 ### v0.5.0
 - [ ] standard library
     - [ ] networking
         - [ ] websockets
         - [ ] UDP
-    - [ ] media
-        - [ ] audio
-            - [ ] phase vocoder
-            - [ ] FFT
-            - [ ] LPC
-            - [ ] spectral envelope
+    - [ ] system
+        - [ ] gpu
+            - [ ] gpu picking
+            - [ ] compute shaders

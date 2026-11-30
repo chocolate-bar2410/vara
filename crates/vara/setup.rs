@@ -1,7 +1,7 @@
 use std::{fs, path::Path};
 
-
 use directories::UserDirs;
+use crate::config::VaraConfig;
 
 const SERDE_TYPEDEF: &str = include_str!("../../typedef/api/serde.luau");
 const FS_TYPEDEF: &str = include_str!("../../typedef/api/fs.luau");
@@ -23,16 +23,17 @@ const FS_DEF: &str = include_str!("../../typedef/definitions/fs.d.luau");
 
 pub async fn setup() -> Result<(), Box<dyn std::error::Error>>{
 
-    generate_typedef().await.expect("failed to generate type definitions");
+    generate_typedef().await.map_err(|_| "failed to generate type definitions")?;
 
-    let mut luaurc_contents = get_luaurc_contents().await.expect("failed to read .luaurc");
-    write_luaurc(&mut luaurc_contents).await.expect("failed to write to .luaurc");
+    let mut luaurc_contents = get_luaurc_contents().await.map_err(|_| "failed to read .luaurc")?;
+    write_luaurc(&mut luaurc_contents).await.map_err(|_| "failed to write to .luaurc")?;
 
-    let mut vscode_contents = get_vscode_contents().await.expect("failed to read .vscode/settings.json");
-    write_vscode(&mut vscode_contents).await.expect("failed to write to .vscode/settings.json");
+    let mut vscode_contents = get_vscode_contents().await.map_err(|_| "failed to read .vscode/settings.json")?;
+    write_vscode(&mut vscode_contents).await.map_err(|_| "failed to write to .vscode/settings.json")?;
+    write_config().await?;
 
-    println!("Type definitions for vara v{} have been created\
-    \nYou may have to restart your editor if the changes haven't taken affect.",env!("CARGO_PKG_VERSION"));
+    println!("Type definitions for vara v{} have been created
+You may have to restart your editor if the changes haven't taken affect.",env!("CARGO_PKG_VERSION"));
 
     Ok(())
 }
@@ -141,6 +142,18 @@ async fn write_vscode(contents : &mut serde_json::Value) -> Result<(), Box<dyn s
     }
 
     fs::write(".vscode/settings.json", encoded)?;
+
+    Ok(())
+}
+
+async fn write_config() -> Result<(), Box<dyn std::error::Error>> {
+    if std::fs::exists("vara.toml")? {
+        return Ok(());
+    }
+
+    let config = VaraConfig::default();
+    let config_source = toml::to_string_pretty(&config)?;
+    async_fs::write("vara.toml", config_source).await?;
 
     Ok(())
 }
