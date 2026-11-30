@@ -55,7 +55,7 @@ enum Commands {
 
 #[derive(clap::Args)]
 struct RunArgs {
-    path: PathBuf,
+    path: Option<PathBuf>,
 
     #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     args: Vec<String>,
@@ -69,7 +69,7 @@ struct CompileArgs {
 #[derive(clap::Args)]
 
 struct TestArgs {
-    path: PathBuf,
+    path: Option<PathBuf>,
 }
 
 pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
@@ -77,11 +77,25 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
 
     match cli.command {
         Some(Commands::Run(args)) => {
-            let path = args.path;
+            let config = config::get_configuration()?;
+
+            let path = match args.path {
+                Some(path) => path,
+                None => {
+                    let Some(path) = config.project.bin else {
+                        return Err("No .luau file was given".into())
+                    };
+
+                    path
+                }
+            };
+
+            if !std::fs::exists(&path)? {
+                return Err(format!("path {} is not a valid .luau file.",path.display()).into())
+            }
+
             let trailing_args = args.args;
             let mut runtime = vara_runtime::Runtime::new(trailing_args)?;
-
-            let config = config::get_configuration()?;
 
             match runtime.setup_standard_library(config.permissions.ffi,config.permissions.net) {
                 Ok(_) => {},
@@ -109,9 +123,24 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
         }
 
         Some(Commands::Test(args)) => {
-            let path = args.path;
-            let mut runtime = vara_runtime::Runtime::new(Vec::new())?;
             let config = config::get_configuration()?;
+
+            let path = match args.path {
+                Some(path) => path,
+                None => {
+                    let Some(path) = config.project.test else {
+                        return Err("No .spec.luau file was given".into())
+                    };
+
+                    path
+                }
+            };
+
+            if !std::fs::exists(&path)? {
+                return Err(format!("Path {} is not a valid file path.",path.display()).into())
+            }
+
+            let mut runtime = vara_runtime::Runtime::new(Vec::new())?;
 
             match runtime.setup_standard_library(config.permissions.ffi,config.permissions.net) {
                 Ok(_) => {},
