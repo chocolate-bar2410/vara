@@ -13,7 +13,7 @@
             - [x] function definitions
     - [ ] media
         - [ ] audio
-            - [ ] larger decoding support (.mp3, .m4a)
+            - [x] larger decoding support (.mp3, .m4a)
             - [ ] .ogg vorbis encoding
 
             - [ ] convolution
