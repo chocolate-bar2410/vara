@@ -1,4 +1,4 @@
-use crate::image_obj::Image;
+use super::image_obj::Image;
 
 const RGBA_CHANNELS : usize = 4;
 

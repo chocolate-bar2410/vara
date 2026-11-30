@@ -1,4 +1,4 @@
-use crate::image_obj::Image;
+use super::image_obj::Image;
 
 use std::f32::consts::PI;
 

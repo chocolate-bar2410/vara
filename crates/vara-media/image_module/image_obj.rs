@@ -1,7 +1,7 @@
 use mlua::{AnyUserData, ExternalError};
 
-use crate::image_format::image_format_fromstring;
-use crate::{image_interpolation as interpolation, image_tonemap};
+use super::image_format::image_format_fromstring;
+use super::{image_interpolation as interpolation, image_tonemap};
 
 use vara_colour::colour::Colour4;
 
