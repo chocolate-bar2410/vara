@@ -63,12 +63,7 @@ impl Audio {
     fn compute_max_amplitude(&mut self){
         self.max_amplitude = self.data.iter().flatten().fold(-f32::INFINITY,|max,&value| max.max(value.abs()));
     }
-
-    #[lua(skip)]
-    fn dbfs_to_pcm(&self,decibels: f32) -> f32 {
-        10.0f32.powf(decibels / 20.0f32)
-    }
-
+    
     // mixing methods
 
     #[lua(name="Amplify")]
@@ -76,7 +71,7 @@ impl Audio {
         {
             let mut audio = this.borrow_mut::<Audio>()?;
 
-            let gain_pcm = audio.dbfs_to_pcm(decibels);
+            let gain_pcm = dbfs_to_pcm(decibels);
 
             for channel in &mut audio.data {
                 for value in channel {
@@ -203,7 +198,7 @@ impl Audio {
             if audio.max_amplitude == 0.0 { return Ok(this) }
 
             let gain = match decibel{
-                Some(_decibel) => audio.dbfs_to_pcm(_decibel) / audio.max_amplitude,
+                Some(_decibel) => dbfs_to_pcm(_decibel) / audio.max_amplitude,
                 None => 1.0 / audio.max_amplitude,
             };
 
@@ -224,7 +219,7 @@ impl Audio {
     pub fn hard_limit(this : mlua::AnyUserData,threshold : f32) -> mlua::Result<mlua::AnyUserData>{
          {
             let mut audio = this.borrow_mut::<Audio>()?;
-            let threshold_pcm = audio.dbfs_to_pcm(threshold);
+            let threshold_pcm = dbfs_to_pcm(threshold);
 
             for channel in &mut audio.data {
                 for i in 0..channel.len() as usize {
@@ -241,7 +236,7 @@ impl Audio {
     pub fn soft_limit(this : mlua::AnyUserData,threshold : f32) -> mlua::Result<mlua::AnyUserData>{
          {
             let mut audio = this.borrow_mut::<Audio>()?;
-            let threshold_pcm = audio.dbfs_to_pcm(threshold).abs();
+            let threshold_pcm = dbfs_to_pcm(threshold).abs();
 
             for channel in &mut audio.data {
                 for sample in channel.iter_mut() {
@@ -266,7 +261,7 @@ impl Audio {
         {
             let mut audio = this.borrow_mut::<Audio>()?;
 
-            let drive = audio.dbfs_to_pcm(drive_db);
+            let drive = dbfs_to_pcm(drive_db);
             let norm = std::f32::consts::FRAC_PI_2 * drive.atan();
 
             for channel in &mut audio.data {
@@ -301,8 +296,8 @@ impl Audio {
             let attack_coeff = (-1.0 / (config.attack * audio.sample_rate as f32)).exp();
             let release_coeff = (-1.0 / (config.release * audio.sample_rate as f32)).exp();
 
-            let input_pcm = audio.dbfs_to_pcm(config.input_gain);
-            let output_pcm = audio.dbfs_to_pcm(config.output_gain);
+            let input_pcm = dbfs_to_pcm(config.input_gain);
+            let output_pcm = dbfs_to_pcm(config.output_gain);
 
             let mut envelope = 0.0f32;
 
@@ -654,4 +649,8 @@ impl Audio {
     pub fn to_string(&self) -> mlua::Result<String>{
         Ok(format!("audio {}ch {}Hz {} frames",self.channels,self.sample_rate,self.frames))
     }
+}
+
+fn dbfs_to_pcm(decibels: f32) -> f32 {
+    10.0f32.powf(decibels / 20.0f32)
 }
