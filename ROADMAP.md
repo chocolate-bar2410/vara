@@ -13,13 +13,16 @@
             - [x] function definitions
     - [ ] media
         - [ ] audio
-            - [ ] time stretch
-            - [ ] formants
             - [ ] larger decoding support (.mp3, .m4a)
             - [ ] .ogg vorbis encoding
+
             - [ ] convolution
-            - [ ] pitch shifting(phase vocoder)
             - [ ] FFT
+
+            - [ ] time stretch
+            - [ ] pitch shifting(phase vocoder)
+            
+            - [ ] formants
             - [ ] LPC
             - [ ] spectral envelope
 
