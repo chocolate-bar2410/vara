@@ -1,5 +1,4 @@
 [project]
-bin = "./demo_scripts/ffi/loading.luau"
 test = "./tests"
 
 [permissions]
