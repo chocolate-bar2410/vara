@@ -636,10 +636,25 @@ impl Audio {
                 context.create_buffer(enc.finish())
             },
             "VORBIS" => {
-                unimplemented!()
+                let mut interleaved = Vec::new();
+
+                let bits_per_sample = 32;
+
+                 for sample_index in 0..self.frames as usize{
+                    for channel in &self.data {
+                        interleaved.push(channel[sample_index].clamp(-1.0, 1.0));
+                    }
+                }
+
+                let sample_rate = oxivorbis::SampleRate::new(self.sample_rate).ok_or(||"Could not encode sample rate.").map_err(|err|err().into_lua_err())?;
+                let channels = oxivorbis::Channels::new(self.channels as u16).ok_or(||"Could not encode channel count.").map_err(|err|err().into_lua_err())?;
+
+                let encoded = oxivorbis::encode_f32(&interleaved,sample_rate, channels,&oxivorbis::Options::default());
+
+                context.create_buffer(encoded)
             }
             
-            _ =>return Err("encoding non .wav files is unimplemetned".into_lua_err())
+            _ => return Err("encoding non .wav files is unimplemetned".into_lua_err())
         }
 
 

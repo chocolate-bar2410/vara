@@ -273,7 +273,7 @@ declare extern type Image with
     function __tostring(self): string
 end
 
-type AudioFormat = "WAV" | "FLAC"
+type AudioFormat = "WAV" | "FLAC" | "VORBIS"
 type AudioResampleFilter = "HERMITE" | "LINEAR" | "LANCZOS3"
 type AudioSaturationMode = "TANH" | "ARCTAN"
 

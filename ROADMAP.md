@@ -14,7 +14,7 @@
     - [ ] media
         - [ ] audio
             - [x] larger decoding support (.mp3, .m4a)
-            - [ ] .ogg vorbis encoding
+            - [x] .ogg vorbis encoding
 
             - [ ] convolution
 
