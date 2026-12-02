@@ -480,11 +480,20 @@ declare extern type Audio with
     --[=[
         @within Audio
         @method Compress
-        @param config The configuration for the compressor.
+        @return Itself
 
         Compresses the dynamic range of the audio, making quiet sounds louder and loud sounds quieter.
     ]=]
     function Compress(self,config: AudioCompressConfig): Audio 
+    --[=[
+        @within Audio
+        @method MonoToStereo
+        @return Itself
+
+        Converts the audio from mono (channels = 1) to stereo (channels = 2).
+        Will error if the audio is not mono.
+    ]=]
+    function MonoToStereo(self): Audio 
     function __tostring(self): string
 end
 

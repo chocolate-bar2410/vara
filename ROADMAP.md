@@ -15,7 +15,7 @@
         - [ ] audio
             - [x] larger decoding support (.mp3, .m4a)
             - [x] .ogg vorbis encoding
-
+            - [x] mono -> stereo
             - [ ] convolution
 
         - [ ] spectrum

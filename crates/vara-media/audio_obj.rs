@@ -347,6 +347,25 @@ impl Audio {
 
         Ok(this)
     }
+    
+    #[lua(name="MonoToStereo")]
+    pub fn mono_to_stereo(this: mlua::AnyUserData) -> mlua::Result<mlua::AnyUserData>{
+        {
+            let mut audio = this.borrow_mut::<Audio>()?;
+            
+            if audio.channels != 1 {
+                return Err("Expected audio to be mono when converting to stereo.".into_lua_err());
+            }
+
+            let new_channel = audio.data[0].clone();
+
+            audio.data.push(new_channel);
+            audio.channels = 2
+        }
+
+        Ok(this)
+    }
+
     // fades
 
     #[lua(name="FadeIn")]
@@ -504,47 +523,47 @@ impl Audio {
 
     #[lua(name="Overlay")]
     pub fn overlay(this : mlua::AnyUserData,other : &Audio,position : Option<f32>,repeat : Option<bool>) -> mlua::Result<mlua::AnyUserData>{
-            {
-                let mut audio = this.borrow_mut::<Audio>()?;
+        {
+            let mut audio = this.borrow_mut::<Audio>()?;
 
-                if audio.sample_rate != other.sample_rate {
-                    return Err("cannot overlay audio with an audio of a different sample rate".into_lua_err())
-                }
-
-                if audio.channels != other.channels {
-                    return Err("cannot overlay audio with an audio with a different ammount of channels".into_lua_err())
-                }
-
-                let start_frame = position.map(|seconds| seconds * audio.sample_rate as f32).unwrap_or(0.0) as usize;
-
-                let should_repeat = repeat.unwrap_or(false);
-
-                for channel_index in 0..audio.channels as usize {
-                    let channel = &mut audio.data[channel_index];
-                    let other_channel = &other.data[channel_index];
-
-                    let available = channel.len().saturating_sub(start_frame);
-
-                    if should_repeat {
-                        for index in 0..available{
-                            channel[start_frame + index] += other_channel[index % other_channel.len()];
-                        }
-                    } else {
-                        let count = other_channel.len().min(available);
-
-                        for index in 0..count{
-                            channel[start_frame + index] += other_channel[index];
-                        }
-                    }
-
-                    
-                }
-
-                audio.compute_max_amplitude();
+            if audio.sample_rate != other.sample_rate {
+                return Err("cannot overlay audio with an audio of a different sample rate".into_lua_err())
             }
 
-            Ok(this)
+            if audio.channels != other.channels {
+                return Err("cannot overlay audio with an audio with a different ammount of channels".into_lua_err())
+            }
+
+            let start_frame = position.map(|seconds| seconds * audio.sample_rate as f32).unwrap_or(0.0) as usize;
+
+            let should_repeat = repeat.unwrap_or(false);
+
+            for channel_index in 0..audio.channels as usize {
+                let channel = &mut audio.data[channel_index];
+                let other_channel = &other.data[channel_index];
+
+                let available = channel.len().saturating_sub(start_frame);
+
+                if should_repeat {
+                    for index in 0..available{
+                        channel[start_frame + index] += other_channel[index % other_channel.len()];
+                    }
+                } else {
+                    let count = other_channel.len().min(available);
+
+                    for index in 0..count{
+                        channel[start_frame + index] += other_channel[index];
+                    }
+                }
+
+                
+            }
+
+            audio.compute_max_amplitude();
         }
+
+        Ok(this)
+    }
 
     // misc.
 
@@ -638,9 +657,7 @@ impl Audio {
             "VORBIS" => {
                 let mut interleaved = Vec::new();
 
-                let bits_per_sample = 32;
-
-                 for sample_index in 0..self.frames as usize{
+                for sample_index in 0..self.frames as usize{
                     for channel in &self.data {
                         interleaved.push(channel[sample_index].clamp(-1.0, 1.0));
                     }
