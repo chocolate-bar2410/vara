@@ -690,6 +690,10 @@ declare extern type Clipboard with
     function SetImage(self,image: Image)
 end
 
+type FfiArg = "int" | "uint" | "char" | "uchar" | "long" | "longlong" | "ulong" | "float" | "double" 
+type FfiType = FfiArg | "void"
+
+
 --[=[
     @class ForeignLibrary
 
@@ -704,7 +708,7 @@ declare extern type ForeignLibrary with
 
         Defines a function within the library.
     ]=]
-    function Define(self,name: string,args: {string},returns: string?) : ForeignLibrary
+    function Define(self,name: string,args: {FfiArg},returns: FfiType?) : ForeignLibrary
     function __index(self,name: string): unknown
 end
 
