@@ -1,10 +1,9 @@
-use std::{io::{self, Read, Write}, sync::OnceLock};
+use std::{io::{self, Read, Write}, sync::OnceLock, time::Duration};
 use mlua::ExternalResult;
 use smol::channel::{self, Receiver};
 use vara_util::table_builder::TableBuilder;
 
 static INPUT: OnceLock<Receiver<u8>> = OnceLock::new();
-
 
 fn write(_: &mlua::Lua, arg: mlua::LuaString) -> Result<(), mlua::error::Error> {
     let message = arg.as_bytes();
@@ -90,6 +89,40 @@ async fn read_async(context: mlua::Lua,chunk_size: Option<usize>) -> mlua::Resul
     context.create_string(buffer)
 }
 
+async fn read_timeout_async(context: mlua::Lua,(chunk_size,timeout): (Option<usize>, Option<f64>)) -> mlua::Result<Option<mlua::LuaString>> {
+    
+    let size = chunk_size.unwrap_or(1024);
+
+    if size == 0 {
+        return Ok(Some(context.create_string([])?));
+    }
+
+    let timeout = timeout.unwrap_or(0.5);
+
+    let reciever = input_reciever();
+    let mut buffer = Vec::with_capacity(size);
+
+    let first_byte = smol::future::race(async {
+        reciever.recv().await.ok()
+    }, async {
+        smol::Timer::after(Duration::from_secs_f64(timeout.max(0.0))).await;
+        None
+    }).await;
+
+    match first_byte {
+        Some(byte) => buffer.push(byte),
+        None => return Ok(None)
+    }
+
+    while buffer.len() < size {
+        match reciever.try_recv() {
+            Ok(byte) => buffer.push(byte),
+            Err(_) => break,
+        }
+    }
+
+    Ok(Some(context.create_string(buffer)?))
+}
 
 pub fn get_module(context: &mlua::Lua) -> mlua::Result<mlua::Table> {
     TableBuilder::new(context.clone())?
@@ -98,5 +131,6 @@ pub fn get_module(context: &mlua::Lua) -> mlua::Result<mlua::Table> {
         .add_function("ReadLine", readline)?
         .add_function("Flush", flush)?
         .add_async_function("ReadAsync", read_async)?
+        .add_async_function("ReadTimeoutAsync", read_timeout_async)?
         .build_readonly()
 }

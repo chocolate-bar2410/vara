@@ -17,6 +17,14 @@
             - [x] larger decoding support (.mp3, .m4a)
             - [x] .ogg vorbis encoding
             - [x] mono -> stereo
+    - [x] IO
+        - [x] read async io with timeout
+- [ ] CLI
+    - [ ] scaffolds
+        - [ ] default project
+        - [ ] library project
+        - [ ] new class
+    - [ ] better theming
 
 ### v0.5.0
 - [ ] standard library
