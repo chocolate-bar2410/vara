@@ -1,6 +1,6 @@
 use std::{
     collections::{HashMap, HashSet},
-    sync::{Arc}
+    sync::{Arc},
 };
 
 use libloading::Library;
@@ -19,6 +19,9 @@ enum NativeType {
     Ulong,
     Float,
     Double,
+
+    String,
+
     Void,
 }
 
@@ -32,6 +35,7 @@ enum NativeValue {
     Ulong(std::ffi::c_ulong),
     Float(f32),
     Double(f64),
+    String(std::ffi::CString)
 }
 
 impl NativeType {
@@ -46,6 +50,7 @@ impl NativeType {
             Self::Ulong => ffi_type::c_ulong(),
             Self::Float => ffi_type::f32(),
             Self::Double => ffi_type::f64(),
+            Self::String => ffi_type::pointer(),
             Self::Void => ffi_type::void(),
         }
     }
@@ -127,14 +132,22 @@ impl ForeignLibrary {
 
         let library = Arc::clone(&self.lib);
 
-        let callback = context.create_function(move |_: &mlua::Lua,arguments: mlua::MultiValue| {
+        let callback = context.create_function(move |context: &mlua::Lua,arguments: mlua::MultiValue| {
             
             let _keep_alive = &library;
 
             let values = convert_args(arguments, &args)?;
-            let ffi_args = build_ffi_arguments(&values);
 
-            call_c_function(&cif, fn_ptr, &ffi_args, return_value)
+            let pointers: Vec<*const std::ffi::c_char> = values.iter().filter_map(|value|{
+                match value {
+                    NativeValue::String(s) => Some(s.as_ptr()),
+                    _ => None
+                }
+            }).collect();
+
+            let ffi_args = build_ffi_arguments(&values,&pointers);
+
+            call_c_function(context,&cif, fn_ptr, &ffi_args, return_value)
         })?;
 
 
@@ -150,31 +163,52 @@ fn convert_args(args: mlua::MultiValue,types: &[NativeType]) -> mlua::Result<Vec
     let mut values = Vec::new();
 
     for (value,ty) in args.into_iter().zip(types.iter()) {
-        let number = match value {
-            mlua::Value::Integer(v) => v as f64,
-            mlua::Value::Number(v) => v,
-            _ => return Err("Expected numeric argument".into_lua_err()),
+        
+        let converted = match ty {
+            NativeType::String => {
+                let mlua::Value::String(s) = value else {
+                    return Err(format!("Expected string got {}", value.type_name()).into_lua_err())
+                };
+
+                let string = s.as_bytes().to_vec();
+
+                NativeValue::String(std::ffi::CString::new(string).map_err(|_| "String contains an interior null byte".into_lua_err())?)
+            }
+
+            NativeType::Void => return Err("void type cannot be an argument".into_lua_err()),
+
+            ty => { 
+                let number = match value {
+                    mlua::Value::Integer(v) => v as f64,
+                    mlua::Value::Number(v) => v,
+
+                    _ => return Err("Expected numeric argument".into_lua_err()),
+                };
+
+                match ty {
+                    NativeType::Int => NativeValue::Int(number as i32),
+                    NativeType::Uint => NativeValue::Uint(number as u32),
+                    NativeType::Char => NativeValue::Char(number as i8),
+                    NativeType::Uchar => NativeValue::Uchar(number as u8),
+                    NativeType::Long => NativeValue::Long(number as std::ffi::c_long),
+                    NativeType::LongLong => NativeValue::LongLong(number as std::ffi::c_longlong),
+                    NativeType::Ulong => NativeValue::Ulong(number as std::ffi::c_ulong),
+                    NativeType::Float => NativeValue::Float(number as f32),
+                    NativeType::Double => NativeValue::Double(number as f64),
+                    _ => unreachable!()
+                }
+            }
         };
 
-        values.push(match ty {
-            NativeType::Int => NativeValue::Int(number as i32),
-            NativeType::Uint => NativeValue::Uint(number as u32),
-            NativeType::Char => NativeValue::Char(number as i8),
-            NativeType::Uchar => NativeValue::Uchar(number as u8),
-            NativeType::Long => NativeValue::Long(number as std::ffi::c_long),
-            NativeType::LongLong => NativeValue::LongLong(number as std::ffi::c_longlong),
-            NativeType::Ulong => NativeValue::Ulong(number as std::ffi::c_ulong),
-            NativeType::Float => NativeValue::Float(number as f32),
-            NativeType::Double => NativeValue::Double(number as f64),
-
-            NativeType::Void => return Err("void type cannot be an argument".into_lua_err())
-        });
+        values.push(converted);
     }
 
     Ok(values)
 }
 
-fn build_ffi_arguments(values: &[NativeValue]) -> Vec<libffi::middle::Arg<'_>>{
+fn build_ffi_arguments<'a>(values: &'a[NativeValue],pointers: &'a[*const std::ffi::c_char]) -> Vec<libffi::middle::Arg<'a>>{
+    let mut pointer_index = 0;
+
     values.iter().map(|value| {
         match value {
             NativeValue::Int(n) => arg(n),
@@ -186,11 +220,16 @@ fn build_ffi_arguments(values: &[NativeValue]) -> Vec<libffi::middle::Arg<'_>>{
             NativeValue::Ulong(n) => arg(n),
             NativeValue::Float(n) => arg(n),
             NativeValue::Double(n) => arg(n),
+            NativeValue::String(_) => {
+                let ptr = &pointers[pointer_index];
+                pointer_index += 1;
+                arg(ptr)
+            }
         }
     }).collect()
 }
 
-fn call_c_function(cif: &Cif, function: *mut std::ffi::c_void, arguments: &[libffi::middle::Arg<'_>], return_type: NativeType) -> mlua::Result<mlua::Value> {
+fn call_c_function(context: &mlua::Lua,cif: &Cif, function: *mut std::ffi::c_void, arguments: &[libffi::middle::Arg<'_>], return_type: NativeType) -> mlua::Result<mlua::Value> {
     unsafe { 
         let ptr = CodePtr(function);
         
@@ -227,6 +266,16 @@ fn call_c_function(cif: &Cif, function: *mut std::ffi::c_void, arguments: &[libf
             NativeType::Double => {
                 mlua::Value::Number(cif.call::<f64>(ptr, arguments) as f64)
             },
+            NativeType::String => {
+                let ptr = cif.call::<*const std::ffi::c_char>(ptr, arguments);
+
+                if ptr.is_null() {
+                    mlua::Value::Nil
+                } else {
+                    let string = std::ffi::CStr::from_ptr(ptr);
+                    mlua::Value::String(context.create_string(string.to_bytes())?)
+                }
+            },
         })
     }
 }
@@ -244,6 +293,7 @@ fn string_to_ffitype(string_type: String) -> mlua::Result<NativeType> {
         "ulong" => Ok(NativeType::Ulong),
         "float" => Ok(NativeType::Float),
         "double" => Ok(NativeType::Double),
+        "string" => Ok(NativeType::String),
         "void" => Ok(NativeType::Void),
         _ => Err(format!("{} is not a valid C type.",string_type).into_lua_err())
     }

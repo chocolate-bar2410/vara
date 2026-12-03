@@ -690,7 +690,7 @@ declare extern type Clipboard with
     function SetImage(self,image: Image)
 end
 
-type FfiArg = "int" | "uint" | "char" | "uchar" | "long" | "longlong" | "ulong" | "float" | "double" 
+type FfiArg = "int" | "uint" | "char" | "uchar" | "long" | "longlong" | "ulong" | "float" | "double" | "string"
 type FfiType = FfiArg | "void"
 
 

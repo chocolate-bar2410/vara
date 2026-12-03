@@ -11,10 +11,9 @@
         - [x] DLL loading
         - [x] calling from C ABI
             - [x] function definitions
-        - [ ] strings
-        
-    - [ ] media
-        - [ ] audio
+        - [x] strings 
+    - [x] media
+        - [x] audio
             - [x] larger decoding support (.mp3, .m4a)
             - [x] .ogg vorbis encoding
             - [x] mono -> stereo
