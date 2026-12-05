@@ -21,7 +21,7 @@
         - [x] read async io with timeout
 - [ ] CLI
     - [ ] scaffolds
-        - [ ] console project
+        - [x] console project
         - [ ] library project
         - [ ] cli project
         - [ ] desktop app project
@@ -29,6 +29,10 @@
 
 ### v0.5.0
 - [ ] standard library
+    - [ ] Application builder
+        - [ ] logging
+        - [ ] diagnostics
+        - [ ] lifecycle
     - [ ] networking
         - [ ] websockets
         - [ ] UDP
