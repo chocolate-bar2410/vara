@@ -47,7 +47,7 @@ enum Commands {
     Run {
         path: Option<PathBuf>,
 
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        #[arg(last=true,trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
     /// setups up vara
