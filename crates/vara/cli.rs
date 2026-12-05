@@ -5,7 +5,7 @@ use std::process::ExitCode;
 
 use vara_core::runtime::luau as vara_runtime;
 
-use crate::{compile, config};
+use crate::{compile, config, scaffold};
 use crate::setup;
 fn get_style() -> styling::Styles {
     let accent = styling::Style::new().fg_color(Some(styling::RgbColor(0xb3, 0x7d, 0xf4).into()));
@@ -62,6 +62,11 @@ enum Commands {
     /// runs tests
     Test {
         path: Option<PathBuf>,
+    },
+    New {
+        #[arg(short)]
+        out: Option<PathBuf>,
+        template: Option<String>
     }
 }
 
@@ -161,6 +166,25 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
             match runtime.eval_test(&path).await {
                 Ok(exit_code) => return Ok(exit_code),
                 Err(err) => return Err(format!("failed to run tests {}:\n{}", path.display(), err).into()),
+            }
+        }
+
+        Some(Commands::New { out, template }) => {
+            let out_dir = match out {
+                Some(out_path) if !out_path.is_dir() => std::path::PathBuf::from("."),
+                Some(out_path) => out_path,
+                None => std::path::PathBuf::from("."),
+            };
+
+            if let Some(template) = template {
+                let success = scaffold::deploy(&template, &out_dir)?;
+
+                if success {
+                    setup::setup(&out_dir).await?;
+                }
+
+            } else {
+                scaffold::list_templates();
             }
         }
 

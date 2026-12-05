@@ -6,7 +6,7 @@ use std::path::PathBuf;
 // CONSOLE VARA TEMPLATE
 use crate::config;
 
-pub async fn deploy(folder: &PathBuf) -> Result<(),Box<dyn std::error::Error>> {
+pub fn deploy(folder: &PathBuf) -> Result<(),Box<dyn std::error::Error>> {
 
     let src_path = folder.join("src");
 
@@ -22,7 +22,7 @@ pub async fn deploy(folder: &PathBuf) -> Result<(),Box<dyn std::error::Error>> {
     }
 
     let mut config_file = config::VaraConfig::default();
-    config_file.project.bin = Some(src_path);
+    config_file.project.bin = Some(PathBuf::from(".").join("src").join("main").with_extension("luau"));
 
     config::write_configuration(config_file,folder)?;
 
