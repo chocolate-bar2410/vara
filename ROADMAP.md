@@ -22,7 +22,7 @@
 - [ ] CLI
     - [ ] scaffolds
         - [x] console project
-        - [ ] library project
+        - [x] library project
         - [ ] cli project
         - [ ] desktop app project
     - [ ] better theming

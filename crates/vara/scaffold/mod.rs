@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use tabled::builder::Builder as TabledBuilder;
 
 mod console;
+mod lib_template;
 
 pub fn deploy(template: &str,folder: &PathBuf) -> Result<bool,Box<dyn std::error::Error>> {
     let mut success = false;
@@ -10,6 +11,10 @@ pub fn deploy(template: &str,folder: &PathBuf) -> Result<bool,Box<dyn std::error
     match template {
         "console" => {
             console::deploy(folder)?;
+            success = true;
+        },
+        "library" => {
+            lib_template::deploy(folder)?;
             success = true;
         },
         _ => {
