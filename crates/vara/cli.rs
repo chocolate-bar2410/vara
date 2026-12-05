@@ -44,42 +44,35 @@ struct CLI {
 enum Commands {
     /// runs a luau script
     #[command(trailing_var_arg = true)]
-    Run(RunArgs),
+    Run {
+        path: Option<PathBuf>,
+
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
     /// setups up vara
-    Setup,
+    Setup {
+        #[arg(short)]
+        out: Option<PathBuf>
+    },
     /// compiles script into executable
-    Compile(CompileArgs),
+    Compile {
+        path: PathBuf,
+    },
     /// runs tests
-    Test(TestArgs)
-}
-
-#[derive(clap::Args)]
-struct RunArgs {
-    path: Option<PathBuf>,
-
-    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-    args: Vec<String>,
-}
-#[derive(clap::Args)]
-
-struct CompileArgs {
-    path: PathBuf,
-}
-
-#[derive(clap::Args)]
-
-struct TestArgs {
-    path: Option<PathBuf>,
+    Test {
+        path: Option<PathBuf>,
+    }
 }
 
 pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
     let cli = CLI::parse();
 
     match cli.command {
-        Some(Commands::Run(args)) => {
+        Some(Commands::Run { path, args }) => {
             let config = config::get_configuration()?;
 
-            let path = match args.path {
+            let path = match path {
                 Some(path) => path,
                 None => {
                     let Some(path) = config.project.bin else {
@@ -94,7 +87,7 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
                 return Err(format!("path {} is not a valid .luau file.",path.display()).into())
             }
 
-            let trailing_args = args.args;
+            let trailing_args = args;
             let mut runtime = vara_runtime::Runtime::new(trailing_args)?;
 
             match runtime.setup_standard_library(config.permissions.ffi,config.permissions.net) {
@@ -107,25 +100,31 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
                 Err(err) => return Err(format!("file {} failed to run\n{}", path.display(), err).into()),
             }
         },
-        Some(Commands::Setup) => {
-            match setup::setup().await {
+        Some(Commands::Setup{out}) => {
+            let out_dir = match out {
+                Some(out_path) if !out_path.is_dir() => std::env::current_dir()?,
+                Some(out_path) => out_path,
+                None => std::env::current_dir()?
+            };
+
+            match setup::setup(&out_dir).await {
                 Ok(()) => {},
                 Err(err) => return Err(format!("failed to setup luaurc:\n{}",err).into())
             }
         }
 
-        Some(Commands::Compile(args)) => {
-            let path = args.path;
+        Some(Commands::Compile{path}) => {
+            let path = path;
             match compile::compile(&path).await {
                 Ok(()) => {},
                 Err(err) => return Err(format!("failed to compile:\n{}",err).into())
             }
         }
 
-        Some(Commands::Test(args)) => {
+        Some(Commands::Test {path}) => {
             let config = config::get_configuration()?;
 
-            let path = match args.path {
+            let path = match path {
                 Some(path) => path,
                 None => {
                     let Some(path) = config.project.test else {
