@@ -21,9 +21,10 @@
         - [x] read async io with timeout
 - [ ] CLI
     - [ ] scaffolds
-        - [ ] default project
+        - [ ] console project
         - [ ] library project
-        - [ ] new class
+        - [ ] cli project
+        - [ ] desktop app project
     - [ ] better theming
 
 ### v0.5.0
