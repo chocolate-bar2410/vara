@@ -5,6 +5,7 @@ use tabled::builder::Builder as TabledBuilder;
 mod console_template;
 mod lib_template;
 mod cli_template;
+mod desktop_template;
 
 pub fn deploy(template: &str,folder: &PathBuf) -> Result<bool,Box<dyn std::error::Error>> {
     let mut success = false;
@@ -20,6 +21,10 @@ pub fn deploy(template: &str,folder: &PathBuf) -> Result<bool,Box<dyn std::error
         },
         "cli" => {
             cli_template::deploy(folder)?;
+            success = true;
+        },
+        "desktop" => {
+            desktop_template::deploy(folder)?;
             success = true;
         },
         _ => {
