@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use crate::config;
 
-// CONSOLE LIBRARY TEMPLATE
+// CONSOLE CLI TEMPLATE
 
 pub fn write_file(file_path: &PathBuf,source: &str) -> Result<(),Box<dyn std::error::Error>> {
     match File::create_new(file_path) {
