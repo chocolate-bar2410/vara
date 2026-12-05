@@ -47,3 +47,10 @@ pub fn get_configuration() -> Result<VaraConfig,Box<dyn std::error::Error>> {
 
     Ok(config)
 }
+
+pub fn write_configuration(config_file: VaraConfig,folder: &PathBuf) -> Result<(),Box<dyn std::error::Error>> {
+    let config_source = toml::to_string_pretty(&config_file)?;
+    std::fs::write(folder.join("vara").with_extension("toml"), config_source)?;
+
+    Ok(())
+}
