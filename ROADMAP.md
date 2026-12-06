@@ -23,8 +23,8 @@
     - [ ] scaffolds
         - [x] console project
         - [x] library project
-        - [ ] cli project
-        - [ ] desktop app project
+        - [x] cli project
+        - [x] desktop app project
     - [ ] better theming
 
 ### v0.5.0

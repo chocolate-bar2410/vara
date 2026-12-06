@@ -49,6 +49,7 @@ pub fn list_templates() {
     builder.push_record(["console","A basic console application."]);
     builder.push_record(["library","Template for developing libraries."]);
     builder.push_record(["cli","Template for developing CLI applications."]);
+    builder.push_record(["desktop","Template for developing desktop apps with a MVC architecture."]);
 
     let mut table = builder.build();
     table.with(tabled::settings::Style::modern());
