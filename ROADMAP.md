@@ -19,13 +19,13 @@
             - [x] mono -> stereo
     - [x] IO
         - [x] read async io with timeout
-- [ ] CLI
-    - [ ] scaffolds
+- [x] CLI
+    - [x] scaffolds
         - [x] console project
         - [x] library project
         - [x] cli project
         - [x] desktop app project
-    - [ ] better theming
+    - [x] better theming
 
 ### v0.5.0
 - [ ] standard library
