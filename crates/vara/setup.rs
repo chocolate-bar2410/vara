@@ -30,7 +30,6 @@ pub async fn setup(folder: &PathBuf) -> Result<(), Box<dyn std::error::Error>>{
 
     let mut vscode_contents = get_vscode_contents(folder).map_err(|_| "failed to read .vscode/settings.json")?;
     write_vscode(&mut vscode_contents,folder).map_err(|_| "failed to write to .vscode/settings.json")?;
-    write_config(folder)?;
 
     println!("Type definitions for vara v{} have been created
 You may have to restart your editor if the changes haven't taken affect.",env!("CARGO_PKG_VERSION"));
@@ -140,17 +139,6 @@ fn write_vscode(contents : &mut serde_json::Value,folder: &PathBuf) -> Result<()
     }
 
     fs::write(folder.join(".vscode").join("settings").with_extension("json"), encoded)?;
-
-    Ok(())
-}
-
-fn write_config(folder: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
-    if std::fs::exists(folder.join("vara").with_extension("toml"))? {
-        return Ok(());
-    }
-
-    let config_file = config::VaraConfig::default();
-    config::write_configuration(config_file,folder)?;
 
     Ok(())
 }
