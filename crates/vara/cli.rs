@@ -1,4 +1,4 @@
-use clap::builder::styling;
+use clap::builder::{styling};
 use clap::{CommandFactory, Parser, Subcommand};
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -7,14 +7,18 @@ use vara_core::runtime::luau as vara_runtime;
 
 use crate::{compile, config, scaffold};
 use crate::setup;
+
+const CREAM: (u8,u8,u8) = (0xe5,0xd9,0xc9);
+const GREEN: (u8,u8,u8) =(0x57,0x4e,0x46);
+
 fn get_style() -> styling::Styles {
-    let accent = styling::Style::new().fg_color(Some(styling::RgbColor(0xb3, 0x7d, 0xf4).into()));
+    let accent = styling::Style::new().fg_color(Some(styling::RgbColor(CREAM.0,CREAM.1,CREAM.2).into()));
     let dimmed = styling::Style::new().fg_color(Some(styling::AnsiColor::BrightBlack.into()));
 
     styling::Styles::styled()
         .header(styling::Style::new())
         .usage(styling::Style::new())
-        .literal(accent)
+        .literal(accent.bold())
         .placeholder(dimmed)
         .error(accent)
         .valid(accent)
@@ -25,14 +29,24 @@ fn get_style() -> styling::Styles {
 #[command(
     name="vara",
     version = env!("CARGO_PKG_VERSION"),
-    about = "A luau runtime for creating standalone applications.",
+    about = "A luau runtime for creating desktop applications.",
     styles = get_style(),
     help_template = "\
-{about}
+{name} - {about}
 
-{usage-heading} {usage}
+\x1b[2m─\x1b[0m usage \x1b[2m─────────────────────────────────────────────────────────────────\x1b[0m
 
-{all-args}
+{usage}
+
+\x1b[2m─\x1b[0m commands \x1b[2m──────────────────────────────────────────────────────────────\x1b[0m
+
+{subcommands}
+
+\x1b[2m─\x1b[0m options \x1b[2m───────────────────────────────────────────────────────────────\x1b[0m
+
+{options}
+
+\x1b[2m─────────────────────────────────────────────────────────────────────────\x1b[0m
 "
 )]
 struct CLI {
@@ -104,7 +118,8 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
                 Ok(_) => {},
                 Err(err) => return Err(format!("file {} failed to run\n{}", path.display(), err).into()),
             }
-        },
+        }
+        
         Some(Commands::Setup{out}) => {
             let out_dir = match out {
                 Some(out_path) if !out_path.is_dir() => std::env::current_dir()?,
@@ -188,7 +203,9 @@ pub async fn run() -> Result<ExitCode, Box<dyn std::error::Error>> {
             }
         }
 
-        None => CLI::command().print_help()?,
+        None => {
+            CLI::command().print_help()?;
+        },
     };
 
     Ok(ExitCode::SUCCESS)
