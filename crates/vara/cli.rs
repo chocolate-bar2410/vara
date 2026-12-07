@@ -9,7 +9,6 @@ use crate::{compile, config, scaffold};
 use crate::setup;
 
 const CREAM: (u8,u8,u8) = (0xe5,0xd9,0xc9);
-const GREEN: (u8,u8,u8) =(0x57,0x4e,0x46);
 
 fn get_style() -> styling::Styles {
     let accent = styling::Style::new().fg_color(Some(styling::RgbColor(CREAM.0,CREAM.1,CREAM.2).into()));
@@ -56,7 +55,7 @@ struct CLI {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// runs a luau script
+    /// Run a vara project.
     #[command(trailing_var_arg = true)]
     Run {
         path: Option<PathBuf>,
@@ -64,19 +63,20 @@ enum Commands {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// setups up vara
+    /// Setups up LSP/editor configurations.
     Setup {
         #[arg(short)]
         out: Option<PathBuf>
     },
-    /// compiles script into executable
+    /// Compile a vara project.
     Compile {
         path: PathBuf,
     },
-    /// runs tests
+    /// Run tests suites.
     Test {
         path: Option<PathBuf>,
     },
+    /// Create a new vara project.
     New {
         #[arg(short)]
         out: Option<PathBuf>,
