@@ -19,16 +19,16 @@ pub fn get_timezone_offset() -> i32{
     #[cfg(target_family = "unix")]
     let timeoffset = 0;
 
-    return timeoffset;
+    timeoffset
 }
 
 fn now(_: &mlua::Lua, _: ()) -> mlua::Result<DateTime> {
     let sys_time: i64 = SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map_err(|e| mlua::Error::external(e))?
+        .map_err(mlua::Error::external)?
         .as_millis()
         .try_into()
-        .map_err(|e| mlua::Error::external(e))?;
+        .map_err(mlua::Error::external)?;
 
     let timeoffset = get_timezone_offset();
 

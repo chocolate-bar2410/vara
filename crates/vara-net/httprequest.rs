@@ -19,7 +19,7 @@ impl HttpRequest {
             method: String::from("GET"),
             query: context.create_table()?,
             body: Vec::new(),
-            url: url
+            url
         })
     }
 

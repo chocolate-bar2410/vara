@@ -1,7 +1,6 @@
 use std::{fs, path::PathBuf};
 
 use directories::UserDirs;
-use crate::config;
 
 const SERDE_TYPEDEF: &str = include_str!("../../typedef/api/serde.luau");
 const FS_TYPEDEF: &str = include_str!("../../typedef/api/fs.luau");

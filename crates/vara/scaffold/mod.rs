@@ -70,7 +70,7 @@ pub(crate) fn write_file(file_path: &PathBuf,source: &str) -> Result<(),Box<dyn 
         },
 
         Err(e) if e.kind() == ErrorKind::AlreadyExists => Ok(()),
-        Err(err) => return Err(err.into())
+        Err(err) => Err(err.into())
     }
 
 }
