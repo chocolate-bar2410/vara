@@ -10,6 +10,10 @@ mod desktop_template;
 pub fn deploy(template: &str,folder: &PathBuf) -> Result<bool,Box<dyn std::error::Error>> {
     let mut success = false;
 
+    if folder.join("vara").with_extension("toml").exists() {
+        return Err("A Vara project is already initialised for this directory.".into())
+    }
+
     match template {
         "console" => {
             console_template::deploy(folder)?;
