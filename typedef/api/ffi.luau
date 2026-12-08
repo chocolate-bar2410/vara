@@ -5,7 +5,7 @@
 ]=]
 local module = {}
 
-module.Suffix = nil :: string
+module.Suffix = nil :: ("dll" | "so" | "dylib")
 
 --[=[
     @within ffi
