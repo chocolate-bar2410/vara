@@ -54,6 +54,7 @@ nav = [
         "api/objects/httprequest.md",
         "api/objects/httpresponse.md",
         "api/objects/clipboard.md",
+        "api/objects/foreign_library.md",
       ]}
     ]},
   { "CLI" = [
