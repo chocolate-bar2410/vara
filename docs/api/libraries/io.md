@@ -58,3 +58,12 @@ directly flushes out stdout.
 io.ReadAsync(chunkSize: number?) : string
 ```
 Like `io.Read` but stdin is read asynchronously and is non blocking.
+
+<h3 markdown> ReadTimeoutAsync <span class="API-type"> -> string </span></h3>
+```luau
+io.ReadTimeoutAsync(
+    chunkSize: number?,
+    timeout: number?
+) : string
+```
+Reads `chunkSize` bytes from the stdin buffer asynchronously within a specified time span.
