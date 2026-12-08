@@ -215,7 +215,7 @@ Converts the audio into a string in the format `audio [Channels]ch [SampleRate]H
 <h3 markdown>AudioFormat</h3>
 
 ```luau
-type AudioFormat = "WAV" | "FLAC"
+type AudioFormat = "WAV" | "FLAC" | "VORBIS" 
 ```
 <h3 markdown>AudioResampleFilter</h3>
 

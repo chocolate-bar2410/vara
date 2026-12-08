@@ -58,9 +58,14 @@ Creates a audio from a File, pathstring or an audio config table.
 |-------|---------------------------|:--------------------:|:-------------------:|
 |.wav   | PCM, ADPCM                | :octicons-check-16:  | :octicons-check-16: |
 |.flac  | FLAC                      | :octicons-check-16:  | :octicons-check-16: |
-|.ogg   | Vorbis, FLAC              | :octicons-x-16:      | :octicons-check-16: |
+|.ogg   | Vorbis, FLAC              | Vorbis only          | :octicons-check-16: |
 |.mkv   | PCM, Vorbis, ADPCM, FLAC  | :octicons-x-16:      | :octicons-check-16: |
 |.webm  | Vorbis, PCM               | :octicons-x-16:      | :octicons-check-16: |
+|.aiff  | Aiff                      | :octicons-x-16:      | :octicons-check-16: |
+|.mp3   | MP3                       | :octicons-x-16:      | :octicons-check-16: |
+|.aac   | AAC                       | :octicons-x-16:      | :octicons-check-16: |
+|.m4a   | AAC                       | :octicons-x-16:      | :octicons-check-16: |
+|.mp4   | AAC, MP3                  | :octicons-x-16:      | :octicons-check-16: |
 
 
 <h3 markdown>AudioConfigTable</h3>
