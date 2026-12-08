@@ -16,7 +16,7 @@ jobs:
         include:
           - name: windows-x86_64
             os: windows-latest
-            suffix: windows-x86_64.exe
+            suffix: windows-x86_64
           - name: macos
             os: macos-latest
             suffix: macos-x86_64
@@ -35,22 +35,25 @@ jobs:
     - name: Rename binary with version
       shell: bash
       run: |
-        VERSION="${{ github.ref_name }}"
-        NEW_NAME="vara-$VERSION-${{ matrix.suffix }}"
-
         if [ -f "target/release/vara.exe" ]; then
-          mv target/release/vara.exe target/release/$NEW_NAME
+          echo "RELEASE_BINARY=vara.exe" >> $GITHUB_ENV
         else
-          mv target/release/vara target/release/$NEW_NAME
+          echo "RELEASE_BINARY=vara" >> $GITHUB_ENV
         fi
 
-        echo "RELEASE_BINARY=$NEW_NAME" >> $GITHUB_ENV
+    - name: zip files
+      shell: bash
+      run: |
+        VERSION="${{ github.ref_name }}"
+        cd target/release
+        zip "vara-${VERSION}-${{ matrix.suffix }}.zip" "$RELEASE_BINARY"
+        echo "ZIP_NAME=vara-${VERSION}-${{ matrix.suffix }}.zip" >> $GITHUB_ENV
 
     - name: upload binary
       uses: actions/upload-artifact@v7
       with:
         name: ${{ matrix.name }}
-        path: target/release/${{ env.RELEASE_BINARY }}
+        path: target/release/${{ env.ZIP_NAME }}
         if-no-files-found: error
 
   release:
