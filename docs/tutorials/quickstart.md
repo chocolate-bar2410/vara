@@ -9,38 +9,75 @@ This will assume your using visual studio code with the [luau lsp](https://marke
 ---
 
 **step 1**  
-Initialise a new project with `vara setup`.
+Initialise a new project with `vara new`.
 ```terminal
-vara setup
+vara new cli
 ```
 
-**step 2**  
-Create a new script `main.luau`
+This will create a new CLI project.  
 
-```luau linenums="1"
-const system = require("@vara/system")
-const terminal = require("@vara/terminal")
+Project structure:
+
+| file              | description                                  |
+|-------------------|----------------------------------------------|
+| vara.toml         | The configuration file for the project.      |
+| .luaurc           | The configuration file for the luau context. |
+| src/main.luau     | The entry point of the project.              |
+| src/cli.luau      | The cli parser.                              |
+| src/commands.luau | Where our commands are located.              |
+
+**step 2**
+Add a new command.
+
+First go to `src/commands.luau` and add this just before the return:
+
+```luau
+function module.add(args: {string})
+    local a = tonumber(args[1]) :: number
+    local b = tonumber(args[2]) :: number
+
+    print(`{a} + {b} = {a + b}`)
+end
+```
+
+Then register than command in `src/main.luau`
+
+```luau hl_lines="14"
+local system = require("@vara/system")
+const cli = require("./cli")
+const commands = require("./commands")
+
 const args = system.Args
 
-local command = args[1]
+cli.name = "my_cli"
+cli.version = "v0.1.0"
 
-if command ~= "echo" then
-    warn("invalid command")
-    return
+cli.define_command("echo","Prints out the message you give it.",commands.echo)
+cli.define_command("now","Gets the current date.",commands.now)
+cli.define_command("add","Adds two numbers together.",commands.add)
+
+cli.define_option("--version", "Displays the version.", "-v", commands.version)
+cli.define_option("--help", "Displays this usage message.", "-h", commands.help)
+
+if #args == 0 then
+	cli.print_help()
+	return
 end
 
-print(terminal.Colour.Cyan .. (args[2] or "???") .. terminal.Style.Reset)
+cli.parse_args(args)
 ```
 
 **step 3**  
-run the file with `vara run main.luau`
+run the file with `vara run`
 
 === "terminal"
     ```terminal
-    vara run main.luau -- echo "hello world"
+    vara run -- add 1 2
     ```
 === "output"
     ```
-    hello world
+    1 + 2 = 3
     ```
 
+You can play around with the commands and the cli template, or even add a better cli parser.
+As this template and the others provided are designed for developers to prototype and experiment faster when making their apps.
