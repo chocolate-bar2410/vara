@@ -1,0 +1,8 @@
+[tool]
+name = "vara/vara"
+version = "0.4.0"
+description = "A luau runtime dedicated to app development"
+tags = ["cli","luau"]
+repository = "vara-runtime/vara"
+homepage = "https://vara-runtime.github.io/vara/"
+license = "MIT"
