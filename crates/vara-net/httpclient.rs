@@ -52,8 +52,8 @@ impl HttpClient {
 
         let result = HttpResponse{
             status: status_code,
-            body: body,
-            ok: status_code >= 200 && status_code < 300,
+            body,
+            ok: (200..300).contains(&status_code),
             headers,
             url: result_url
         };
@@ -63,7 +63,7 @@ impl HttpClient {
 
     #[lua(skip)]
     fn create_request<'a>(&self,request: &'a HttpRequest) -> mlua::Result<isahc::Request<&'a [u8]>> {
-        let body : &'a [u8] = &request.body.as_slice();
+        let body : &'a [u8] = request.body.as_slice();
         let url = &request.url;
         let method = &request.method.trim().to_ascii_uppercase();
 
@@ -95,7 +95,7 @@ impl HttpClient {
 
     #[lua(name="SendAsync")]
     pub async fn send(&self,context : &mlua::Lua,request: &HttpRequest) -> mlua::Result<HttpResponse>{
-        let request = self.create_request(&request)?;
+        let request = self.create_request(request)?;
 
         let mut response = request.send_async().await.into_lua_err()?;
 
@@ -115,7 +115,7 @@ impl HttpClient {
 
     #[lua(name="SetTimeout")]
     pub fn set_timeout(this: mlua::AnyUserData,duration: u64) -> mlua::Result<mlua::AnyUserData>{
-        if duration <= 0 {
+        if duration == 0 {
             return Err("Timeout duration must be above 0".into_lua_err());
         }
         

@@ -1,0 +1,6 @@
+[project]
+test = "./tests"
+
+[permissions]
+ffi = true
+net = true

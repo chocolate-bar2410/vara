@@ -1,5 +1,4 @@
-use std::{fs, path::Path};
-
+use std::{fs, path::PathBuf};
 
 use directories::UserDirs;
 
@@ -21,25 +20,24 @@ const MAIN_DEF: &str = include_str!("../../typedef/definitions/types.d.luau");
 const NET_DEF: &str = include_str!("../../typedef/definitions/net.d.luau");
 const FS_DEF: &str = include_str!("../../typedef/definitions/fs.d.luau");
 
-pub async fn setup() -> Result<(), Box<dyn std::error::Error>>{
+pub async fn setup(folder: &PathBuf) -> Result<(), Box<dyn std::error::Error>>{
 
-    generate_typedef().await.expect("failed to generate type definitions");
+    generate_typedef().await.map_err(|_| "failed to generate type definitions")?;
 
-    let mut luaurc_contents = get_luaurc_contents().await.expect("failed to read .luaurc");
-    write_luaurc(&mut luaurc_contents).await.expect("failed to write to .luaurc");
+    let mut luaurc_contents = get_luaurc_contents(folder).map_err(|_| "failed to read .luaurc")?;
+    write_luaurc(&mut luaurc_contents,folder).map_err(|_| "failed to write to .luaurc")?;
 
-    let mut vscode_contents = get_vscode_contents().await.expect("failed to read .vscode/settings.json");
-    write_vscode(&mut vscode_contents).await.expect("failed to write to .vscode/settings.json");
+    let mut vscode_contents = get_vscode_contents(folder).map_err(|_| "failed to read .vscode/settings.json")?;
+    write_vscode(&mut vscode_contents,folder).map_err(|_| "failed to write to .vscode/settings.json")?;
 
-    println!("Type definitions for vara v{} have been created\
-    \nYou may have to restart your editor if the changes haven't taken affect.",env!("CARGO_PKG_VERSION"));
+    println!("Type definitions for vara v{} have been created
+You may have to restart your editor if the changes haven't taken affect.",env!("CARGO_PKG_VERSION"));
 
     Ok(())
 }
 
-async fn get_luaurc_contents() -> Result<serde_json::Value, Box<dyn std::error::Error>>{
-    let luaurc_path = Path::new(".luaurc");
-
+fn get_luaurc_contents(folder: &PathBuf) -> Result<serde_json::Value, Box<dyn std::error::Error>>{
+    let luaurc_path = folder.join(".luaurc");
 
     if luaurc_path.exists() {
         let contents = fs::read(luaurc_path)?;
@@ -53,7 +51,7 @@ async fn get_luaurc_contents() -> Result<serde_json::Value, Box<dyn std::error::
     }
 }
 
-async fn write_luaurc(contents : &mut serde_json::Value) -> Result<(), Box<dyn std::error::Error>>{
+fn write_luaurc(contents : &mut serde_json::Value,folder: &PathBuf) -> Result<(), Box<dyn std::error::Error>>{
     let version_string = env!("CARGO_PKG_VERSION");
     let typedef_directory = serde_json::Value::String(format!("~/.vara/.typedefs/{}/api",version_string));
 
@@ -76,14 +74,14 @@ async fn write_luaurc(contents : &mut serde_json::Value) -> Result<(), Box<dyn s
 
     let encoded = serde_json::to_vec_pretty(&contents)?;
 
-    fs::write(".luaurc", encoded)?;
+    fs::write(folder.join(".luaurc"), encoded)?;
 
     Ok(())
 }
 
 // will probably add more integrations for neovim and zed
-async fn get_vscode_contents() -> Result<serde_json::Value, Box<dyn std::error::Error>>{
-    let settings_path = Path::new(".vscode/settings.json");
+fn get_vscode_contents(folder: &PathBuf) -> Result<serde_json::Value, Box<dyn std::error::Error>>{
+    let settings_path = folder.join(".vscode").join("settings").with_extension("json");
 
     if settings_path.exists() {
         let contents = fs::read_to_string(settings_path)?;
@@ -97,7 +95,7 @@ async fn get_vscode_contents() -> Result<serde_json::Value, Box<dyn std::error::
     }
 }
 
-async fn write_vscode(contents : &mut serde_json::Value) -> Result<(), Box<dyn std::error::Error>>{
+fn write_vscode(contents : &mut serde_json::Value,folder: &PathBuf) -> Result<(), Box<dyn std::error::Error>>{
     let version_string = env!("CARGO_PKG_VERSION");
 
     let definition = String::from("luau-lsp.types.definitionFiles");
@@ -105,7 +103,6 @@ async fn write_vscode(contents : &mut serde_json::Value) -> Result<(), Box<dyn s
     let paths : [(String,String);3] = [
         (String::from("vara"),format!("~/.vara/.typedefs/{}/definitions/types.d.luau",version_string)),
         (String::from("vara/net"),format!("~/.vara/.typedefs/{}/definitions/net.d.luau",version_string)),
-        // (String::from("vara/ui"),format!("~/.vara/.typedefs/{}/definitions/ui.d.luau",version_string)),
         (String::from("vara/fs"),format!("~/.vara/.typedefs/{}/definitions/fs.d.luau",version_string)),
     ];
 
@@ -136,11 +133,11 @@ async fn write_vscode(contents : &mut serde_json::Value) -> Result<(), Box<dyn s
 
     let encoded = serde_json::to_vec_pretty(&contents)?;
 
-    if !Path::new(".vscode").exists() {
-        fs::create_dir(".vscode")?;
+    if !fs::exists(folder.join(".vscode"))? {
+        fs::create_dir(folder.join(".vscode"))?;
     }
 
-    fs::write(".vscode/settings.json", encoded)?;
+    fs::write(folder.join(".vscode").join("settings").with_extension("json"), encoded)?;
 
     Ok(())
 }

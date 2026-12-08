@@ -36,7 +36,7 @@ The time the file was modified.
 
 Whether or not the file exists yet.
 
-<h3 markdown>Extension<span class="API-type"> : boolean</span></h3>
+<h3 markdown>Extension<span class="API-type"> : string</span></h3>
 
 The file extension of the file.
 

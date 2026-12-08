@@ -63,12 +63,7 @@ impl Audio {
     fn compute_max_amplitude(&mut self){
         self.max_amplitude = self.data.iter().flatten().fold(-f32::INFINITY,|max,&value| max.max(value.abs()));
     }
-
-    #[lua(skip)]
-    fn dbfs_to_pcm(&self,decibels: f32) -> f32 {
-        10.0f32.powf(decibels / 20.0f32)
-    }
-
+    
     // mixing methods
 
     #[lua(name="Amplify")]
@@ -76,7 +71,7 @@ impl Audio {
         {
             let mut audio = this.borrow_mut::<Audio>()?;
 
-            let gain_pcm = audio.dbfs_to_pcm(decibels);
+            let gain_pcm = dbfs_to_pcm(decibels);
 
             for channel in &mut audio.data {
                 for value in channel {
@@ -100,7 +95,7 @@ impl Audio {
                 None => std::f32::consts::FRAC_1_SQRT_2,
             };
 
-            let omega = 2.0 * (std::f32::consts::TAU * cutoff_hz) / audio.sample_rate as f32;
+            let omega = std::f32::consts::TAU * cutoff_hz / audio.sample_rate as f32;
             let intermediate = omega.div(2.0).tan();
 
             let norm_factor = 1.0/(1.0 + (intermediate / q_factor) + intermediate.powf(2.0));
@@ -203,7 +198,7 @@ impl Audio {
             if audio.max_amplitude == 0.0 { return Ok(this) }
 
             let gain = match decibel{
-                Some(_decibel) => audio.dbfs_to_pcm(_decibel) / audio.max_amplitude,
+                Some(_decibel) => dbfs_to_pcm(_decibel) / audio.max_amplitude,
                 None => 1.0 / audio.max_amplitude,
             };
 
@@ -224,7 +219,7 @@ impl Audio {
     pub fn hard_limit(this : mlua::AnyUserData,threshold : f32) -> mlua::Result<mlua::AnyUserData>{
          {
             let mut audio = this.borrow_mut::<Audio>()?;
-            let threshold_pcm = audio.dbfs_to_pcm(threshold);
+            let threshold_pcm = dbfs_to_pcm(threshold);
 
             for channel in &mut audio.data {
                 for i in 0..channel.len() as usize {
@@ -241,7 +236,7 @@ impl Audio {
     pub fn soft_limit(this : mlua::AnyUserData,threshold : f32) -> mlua::Result<mlua::AnyUserData>{
          {
             let mut audio = this.borrow_mut::<Audio>()?;
-            let threshold_pcm = audio.dbfs_to_pcm(threshold).abs();
+            let threshold_pcm = dbfs_to_pcm(threshold).abs();
 
             for channel in &mut audio.data {
                 for sample in channel.iter_mut() {
@@ -266,7 +261,7 @@ impl Audio {
         {
             let mut audio = this.borrow_mut::<Audio>()?;
 
-            let drive = audio.dbfs_to_pcm(drive_db);
+            let drive = dbfs_to_pcm(drive_db);
             let norm = std::f32::consts::FRAC_PI_2 * drive.atan();
 
             for channel in &mut audio.data {
@@ -301,8 +296,8 @@ impl Audio {
             let attack_coeff = (-1.0 / (config.attack * audio.sample_rate as f32)).exp();
             let release_coeff = (-1.0 / (config.release * audio.sample_rate as f32)).exp();
 
-            let input_pcm = audio.dbfs_to_pcm(config.input_gain);
-            let output_pcm = audio.dbfs_to_pcm(config.output_gain);
+            let input_pcm = dbfs_to_pcm(config.input_gain);
+            let output_pcm = dbfs_to_pcm(config.output_gain);
 
             let mut envelope = 0.0f32;
 
@@ -352,6 +347,25 @@ impl Audio {
 
         Ok(this)
     }
+    
+    #[lua(name="MonoToStereo")]
+    pub fn mono_to_stereo(this: mlua::AnyUserData) -> mlua::Result<mlua::AnyUserData>{
+        {
+            let mut audio = this.borrow_mut::<Audio>()?;
+            
+            if audio.channels != 1 {
+                return Err("Expected audio to be mono when converting to stereo.".into_lua_err());
+            }
+
+            let new_channel = audio.data[0].clone();
+
+            audio.data.push(new_channel);
+            audio.channels = 2
+        }
+
+        Ok(this)
+    }
+
     // fades
 
     #[lua(name="FadeIn")]
@@ -509,47 +523,47 @@ impl Audio {
 
     #[lua(name="Overlay")]
     pub fn overlay(this : mlua::AnyUserData,other : &Audio,position : Option<f32>,repeat : Option<bool>) -> mlua::Result<mlua::AnyUserData>{
-            {
-                let mut audio = this.borrow_mut::<Audio>()?;
+        {
+            let mut audio = this.borrow_mut::<Audio>()?;
 
-                if audio.sample_rate != other.sample_rate {
-                    return Err("cannot overlay audio with an audio of a different sample rate".into_lua_err())
-                }
-
-                if audio.channels != other.channels {
-                    return Err("cannot overlay audio with an audio with a different ammount of channels".into_lua_err())
-                }
-
-                let start_frame = position.map(|seconds| seconds * audio.sample_rate as f32).unwrap_or(0.0) as usize;
-
-                let should_repeat = repeat.unwrap_or(false);
-
-                for channel_index in 0..audio.channels as usize {
-                    let channel = &mut audio.data[channel_index];
-                    let other_channel = &other.data[channel_index];
-
-                    let available = channel.len().saturating_sub(start_frame);
-
-                    if should_repeat {
-                        for index in 0..available{
-                            channel[start_frame + index] += other_channel[index % other_channel.len()];
-                        }
-                    } else {
-                        let count = other_channel.len().min(available);
-
-                        for index in 0..count{
-                            channel[start_frame + index] += other_channel[index];
-                        }
-                    }
-
-                    
-                }
-
-                audio.compute_max_amplitude();
+            if audio.sample_rate != other.sample_rate {
+                return Err("cannot overlay audio with an audio of a different sample rate".into_lua_err())
             }
 
-            Ok(this)
+            if audio.channels != other.channels {
+                return Err("cannot overlay audio with an audio with a different ammount of channels".into_lua_err())
+            }
+
+            let start_frame = position.map(|seconds| seconds * audio.sample_rate as f32).unwrap_or(0.0) as usize;
+
+            let should_repeat = repeat.unwrap_or(false);
+
+            for channel_index in 0..audio.channels as usize {
+                let channel = &mut audio.data[channel_index];
+                let other_channel = &other.data[channel_index];
+
+                let available = channel.len().saturating_sub(start_frame);
+
+                if should_repeat {
+                    for index in 0..available{
+                        channel[start_frame + index] += other_channel[index % other_channel.len()];
+                    }
+                } else {
+                    let count = other_channel.len().min(available);
+
+                    for index in 0..count{
+                        channel[start_frame + index] += other_channel[index];
+                    }
+                }
+
+                
+            }
+
+            audio.compute_max_amplitude();
         }
+
+        Ok(this)
+    }
 
     // misc.
 
@@ -639,9 +653,25 @@ impl Audio {
                 enc.push_interleaved(&interleaved).map_err(|err|err.into_lua_err())?;
 
                 context.create_buffer(enc.finish())
+            },
+            "VORBIS" => {
+                let mut interleaved = Vec::new();
+
+                for sample_index in 0..self.frames as usize{
+                    for channel in &self.data {
+                        interleaved.push(channel[sample_index].clamp(-1.0, 1.0));
+                    }
+                }
+
+                let sample_rate = oxivorbis::SampleRate::new(self.sample_rate).ok_or(||"Could not encode sample rate.").map_err(|err|err().into_lua_err())?;
+                let channels = oxivorbis::Channels::new(self.channels as u16).ok_or(||"Could not encode channel count.").map_err(|err|err().into_lua_err())?;
+
+                let encoded = oxivorbis::encode_f32(&interleaved,sample_rate, channels,&oxivorbis::Options::default());
+
+                context.create_buffer(encoded)
             }
             
-            _ =>return Err("encoding non .wav files is unimplemetned".into_lua_err())
+            _ => return Err("encoding non .wav files is unimplemetned".into_lua_err())
         }
 
 
@@ -654,4 +684,8 @@ impl Audio {
     pub fn to_string(&self) -> mlua::Result<String>{
         Ok(format!("audio {}ch {}Hz {} frames",self.channels,self.sample_rate,self.frames))
     }
+}
+
+fn dbfs_to_pcm(decibels: f32) -> f32 {
+    10.0f32.powf(decibels / 20.0f32)
 }

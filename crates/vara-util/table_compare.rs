@@ -26,7 +26,7 @@ fn compare_table_recursive(tab_a: &mlua::Table,tab_b: &mlua::Table,visited: &mut
 
          match (&value_a,&value_b) {
             (mlua::Value::Table(a), mlua::Value::Table(b)) => {
-                if !compare_table_recursive(&a, &b, visited)? {
+                if !compare_table_recursive(a, b, visited)? {
                     return Ok(false);
                 }
             },

@@ -38,7 +38,7 @@ impl File {
 
         Ok(Self {
             path: absolute_path.to_path_buf(),
-            size : size,
+            size,
         })
     }
     
@@ -207,7 +207,7 @@ impl File {
     #[lua(getter,name="Extension")]
     fn get_extension(&self,context : &mlua::Lua) -> mlua::Result<mlua::LuaString> {
         match self.path.extension() {
-            Some(ext) => context.create_string(&ext.as_encoded_bytes()),
+            Some(ext) => context.create_string(ext.as_encoded_bytes()),
             None => context.create_string("")
         }
     }

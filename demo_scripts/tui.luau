@@ -98,7 +98,7 @@ local render = function()
     io.Write(colour.BrightMagenta .. "\u{E0B2}" .. colour.BackgroundBrightMagenta .. (" "):rep(screen_width // 2 - 1))
 
     terminal.MoveCursor(5,screen_height)
-    io.Write(`{colour.Black}{style.Bold}Press ctrl + c to exit{style.Reset}`)
+    io.Write(`{colour.Black}{style.Bold}Press esc to exit{style.Reset}`)
 
     terminal.MoveCursor(screen_width // 2,screen_height)
     io.Write(style.Reset .. colour.BrightMagenta .. "\u{E0B0}" .. style.Reset)
@@ -148,8 +148,16 @@ coroutine.resume(resize_thread)
 
 repeat
     local key = io.ReadAsync(1) 
+
+    local exit = false
+
+    if key == "\x1b" then
+        local byte = io.ReadTimeoutAsync(3,0.02)
+
+        exit = byte == nil 
+    end
     
-until key == string.char(3)
+until exit == true
 
 coroutine.close(resize_thread)
 coroutine.close(thread)

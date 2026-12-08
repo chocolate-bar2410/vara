@@ -39,7 +39,7 @@ pub struct DateTime {
 impl DateTime {
     pub fn new(unix_ms: i64, offset: i32) -> Self {
         let mut new_date_time = DateTime {
-            unix_ms: unix_ms,
+            unix_ms,
             time_offset: offset,
             years: 0,
             months: 0,
@@ -60,7 +60,7 @@ impl DateTime {
     pub fn from_params(params: &DateTimeParams, time_offset: i32) -> Self {
         let mut new_date_time = DateTime {
             unix_ms: 0,
-            time_offset: time_offset,
+            time_offset,
             years: params.years as i64,
             months: params.months as i64,
             days: params.days as i64,
@@ -77,14 +77,13 @@ impl DateTime {
     }
 
     fn compute_unix(&mut self) {
-        let year_corrected = (self.years - if self.months <= 2 { 1 } else { 0 }) as i64;
+        let year_corrected = self.years - if self.months <= 2 { 1 } else { 0 };
 
-        let era = (if year_corrected >= 0 {
+        let era = if year_corrected >= 0 {
             year_corrected
         } else {
             year_corrected - 399
-        } as i64)
-            .div_euclid(YEARS_PER_ERA);
+        }.div_euclid(YEARS_PER_ERA);
 
         let year_of_era = (year_corrected - era * YEARS_PER_ERA) as u64;
         let march_based_month = if self.months > 2 {
@@ -95,19 +94,19 @@ impl DateTime {
 
         let day_of_year = ((153 * march_based_month + 2) / 5 + self.days - 1) as u64;
 
-        let day_of_era = year_of_era * DAYS_PER_YEAR as u64 + year_of_era / 4 as u64
-            - year_of_era / 100 as u64
+        let day_of_era = year_of_era * DAYS_PER_YEAR as u64 + year_of_era / 4u64
+            - year_of_era / 100u64
             + day_of_year;
 
         let days_since_unix: i64 =
-            era as i64 * DAYS_PER_ERA + day_of_era as i64 - UNIX_EPOCH_TO_MARCH_EPOCH;
+            era * DAYS_PER_ERA + day_of_era as i64 - UNIX_EPOCH_TO_MARCH_EPOCH;
 
         let seconds_since_unix = days_since_unix * SECONDS_PER_DAY
-            + self.hours as i64 * SECONDS_PER_HOUR
-            + self.minutes as i64 * SECONDS_PER_MINUTE
-            + self.seconds as i64;
+            + self.hours * SECONDS_PER_HOUR
+            + self.minutes * SECONDS_PER_MINUTE
+            + self.seconds;
 
-        self.unix_ms = seconds_since_unix * 1000 + self.milliseconds as i64;
+        self.unix_ms = seconds_since_unix * 1000 + self.milliseconds;
     }
 
     fn compute_date(&mut self) {
@@ -401,37 +400,44 @@ impl mlua::UserData for DateTime {
 
         fields.add_field_method_set("Year", |_, this, value: i64| {
             this.years = value;
-            Ok(this.compute_unix())
+            this.compute_unix();
+            Ok(())
         });
 
         fields.add_field_method_set("Month", |_, this, value: i64| {
             this.months = value;
-            Ok(this.compute_unix())
+            this.compute_unix();
+            Ok(())
         });
 
         fields.add_field_method_set("Day", |_, this, value: i64| {
             this.days = value;
-            Ok(this.compute_unix())
+            this.compute_unix();
+            Ok(())
         });
 
         fields.add_field_method_set("Hour", |_, this, value: i64| {
             this.hours = value;
-            Ok(this.compute_unix())
+            this.compute_unix();
+            Ok(())
         });
 
         fields.add_field_method_set("minute", |_, this, value: i64| {
             this.minutes = value;
-            Ok(this.compute_unix())
+            this.compute_unix();
+            Ok(())
         });
 
         fields.add_field_method_set("Second", |_, this, value: i64| {
             this.seconds = value;
-            Ok(this.compute_unix())
+            this.compute_unix();
+            Ok(())
         });
 
         fields.add_field_method_set("Millisecond", |_, this, value: i64| {
             this.milliseconds = value;
-            Ok(this.compute_unix())
+            this.compute_unix();
+            Ok(())
         });
     }
     fn add_methods<M: mlua::prelude::LuaUserDataMethods<Self>>(methods: &mut M) {

@@ -273,7 +273,7 @@ declare extern type Image with
     function __tostring(self): string
 end
 
-type AudioFormat = "WAV" | "FLAC"
+type AudioFormat = "WAV" | "FLAC" | "VORBIS"
 type AudioResampleFilter = "HERMITE" | "LINEAR" | "LANCZOS3"
 type AudioSaturationMode = "TANH" | "ARCTAN"
 
@@ -480,11 +480,20 @@ declare extern type Audio with
     --[=[
         @within Audio
         @method Compress
-        @param config The configuration for the compressor.
+        @return Itself
 
         Compresses the dynamic range of the audio, making quiet sounds louder and loud sounds quieter.
     ]=]
     function Compress(self,config: AudioCompressConfig): Audio 
+    --[=[
+        @within Audio
+        @method MonoToStereo
+        @return Itself
+
+        Converts the audio from mono (channels = 1) to stereo (channels = 2).
+        Will error if the audio is not mono.
+    ]=]
+    function MonoToStereo(self): Audio 
     function __tostring(self): string
 end
 
@@ -681,6 +690,27 @@ declare extern type Clipboard with
     function SetImage(self,image: Image)
 end
 
+type FfiArg = "int" | "uint" | "char" | "uchar" | "long" | "longlong" | "ulong" | "float" | "double" | "string"
+type FfiType = FfiArg | "void"
+
+
+--[=[
+    @class ForeignLibrary
+
+    An object that dynamically accesses a foriegn library via the C ABI.
+]=]
+declare extern type ForeignLibrary with
+    Defined: boolean
+    --[=[
+        @within ForeignLibrary
+        @method Define
+        @return Itself.
+
+        Defines a function within the library.
+    ]=]
+    function Define(self,name: string,args: {FfiArg},returns: FfiType?) : ForeignLibrary
+    function __index(self,name: string): unknown
+end
 
 --[=[
     @class _RUNTIME

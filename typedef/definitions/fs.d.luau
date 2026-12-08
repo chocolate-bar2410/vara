@@ -11,7 +11,7 @@ declare extern type File with
     read Accessed: DateTime
     read Modified: DateTime
     read Exists: boolean
-    read Extension: boolean
+    read Extension: string
     --[=[
         @within File
         @method Read
@@ -86,7 +86,7 @@ declare extern type Directory with
         
         Creates a file directory where the directory object's path is located.
     ]=]
-    function Make(self) : File
+    function Make(self) : Directory
     --[=[
         @within Directory
         @method Move
@@ -95,7 +95,7 @@ declare extern type Directory with
         
         Moves the directory to a different location.
     ]=]
-    function Move(self,path: string) : File
+    function Move(self,path: string) : Directory
     --[=[
         @within Directory
         @method Delete

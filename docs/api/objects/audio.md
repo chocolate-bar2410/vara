@@ -200,6 +200,15 @@ Audio:Compress(config: AudioCompressConfig): Audio
 
 Compresses the dynamic range of the audio, making quiet sounds louder and loud sounds quieter.
 
+<h3 markdown>MonoToStereo<span class="API-type"> -> Audio </span></h3>
+```luau
+Audio:MonoToStereo(): Audio 
+```
+
+Converts the audio from mono (channels = 1) to stereo (channels = 2).
+Will error if the audio is not mono.
+
+
 ---
 
 ## metamethods
@@ -215,7 +224,7 @@ Converts the audio into a string in the format `audio [Channels]ch [SampleRate]H
 <h3 markdown>AudioFormat</h3>
 
 ```luau
-type AudioFormat = "WAV" | "FLAC"
+type AudioFormat = "WAV" | "FLAC" | "VORBIS" 
 ```
 <h3 markdown>AudioResampleFilter</h3>
 

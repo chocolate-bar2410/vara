@@ -8,18 +8,14 @@ use vara_util::table_builder::TableBuilder;
 
 use vara_files::file_obj::File as vara_file;
 
-mod image_obj;
-mod image_format;
-mod image_interpolation;
-mod image_tonemap;
-
+mod image_module;
 mod audio_obj;
 mod audio_interpolation;
 
-pub use image_obj::Image;
+pub use image_module::Image;
 pub use audio_obj::Audio;
 
-fn create_image(context : &mlua::Lua,data: mlua::Value) -> mlua::Result<image_obj::Image>{
+fn create_image(context : &mlua::Lua,data: mlua::Value) -> mlua::Result<image_module::Image>{
     match data {
         mlua::Value::UserData(userdata) => {
             if !userdata.is::<vara_file>(){
@@ -64,7 +60,7 @@ fn create_image(context : &mlua::Lua,data: mlua::Value) -> mlua::Result<image_ob
 
             let colour_channels = img.color().channel_count();
 
-            Ok(image_obj::Image::new(data, img.width(), img.height(),colour_channels))
+            Ok(image_module::Image::new(data, img.width(), img.height(),colour_channels))
         },
         mlua::Value::Buffer(b) => {
             let bytes = b.to_vec()
@@ -76,7 +72,7 @@ fn create_image(context : &mlua::Lua,data: mlua::Value) -> mlua::Result<image_ob
                 })
                 .collect::<mlua::Result<Vec<f32>>>()?;
 
-            Ok(image_obj::Image::new(bytes, b.len() as u32,1,4))
+            Ok(image_module::Image::new(bytes, b.len() as u32,1,4))
         }
         _ => {
             return Err(mlua::Error::FromLuaConversionError {

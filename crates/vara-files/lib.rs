@@ -15,8 +15,10 @@ mod observer;
 pub use directory::Directory;
 
 pub fn read_file(path: &PathBuf) -> io::Result<String> {
-    let mut file = fs::File::open(path)
-        .expect(format!("Could not find file at path {}", path.display()).as_str());
+    let Ok(mut file) = fs::File::open(path) else {
+        return Err(std::io::Error::other(format!("Could not find file at path {}", path.display())));
+    };
+
     let mut contents: String = String::new();
 
     file.read_to_string(&mut contents)?;
@@ -25,8 +27,9 @@ pub fn read_file(path: &PathBuf) -> io::Result<String> {
 }
 
 pub fn read_file_as_binary(path: &PathBuf) -> io::Result<Vec<u8>> {
-    let mut file = fs::File::open(path)
-        .expect(format!("Could not find file at path {}", path.display()).as_str());
+    let Ok(mut file) = fs::File::open(path) else {
+        return Err(std::io::Error::other(format!("Could not find file at path {}", path.display())));
+    };
     let mut contents: Vec<u8> = Vec::new();
 
     file.read_to_end(&mut contents)?;
@@ -86,11 +89,11 @@ fn create_observer(context: &mlua::Lua, (data,recursive): (mlua::Value,Option<bo
                 return FsObserver::new(context,path.to_path_buf(), recursive.unwrap_or(false));
             }
 
-            return Err(mlua::Error::FromLuaConversionError {
+            Err(mlua::Error::FromLuaConversionError {
                 from: "userdata",
                 to: "string or buffer".to_string(),
                 message: Some("expected a string, file, or a directory".to_string()),
-            });
+            })
         }
 
 

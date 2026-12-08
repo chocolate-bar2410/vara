@@ -63,7 +63,7 @@ end
 	
 	Flushes the stdout buffer.
 ]=]
-function module.Flush(): string
+function module.Flush()
 	return nil :: unknown
 end
 
@@ -78,6 +78,20 @@ end
 	Reads `chunkSize` bytes from the stdin buffer asynchronously.
 ]=]
 function module.ReadAsync(chunkSize: number?): string
+	return nil :: unknown
+end
+
+--[=[
+	@within io
+	@method Read
+	@param chunkSize The ammount of bytes being read, reads 1024 bytes if no size is given.
+	@param timeout The ammount of time in seconds that can be passed without recieving any bytes from stdin, defaults to 0.5 seconds.
+	@tag must_use
+	@return string
+	
+	Reads `chunkSize` bytes from the stdin buffer asynchronously within a specified time span.
+]=]
+function module.ReadTimeoutAsync(chunkSize: number?,timeout: number?): string
 	return nil :: unknown
 end
 

@@ -22,6 +22,9 @@
     --md-accent-fg-color:               var(--doc-accent);
     --md-accent-fg-color--transparent:  rgb(from var(--doc-accent) r g b / 0.5);
 
+    --md-typeset-table-color:           var(--doc-border);
+    --md-typeset-table-color--light:    var(--doc-bg-light);
+
     /* code blocks */
 
     --md-code-fg-color:                 var(--doc-text);
