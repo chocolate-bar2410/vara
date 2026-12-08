@@ -10,6 +10,7 @@ vara test <path_to_script.spec.luau>
 
 Evaluates the specified .spec.luau files.  
 If a directory is given, it will recursively evaluate every .spec.luau file in that directory.
+If no file or directory was provided it will default to the file specified in [project.bin](./configuration.md#projecttest) defined in `vara.toml`.
 
 ## how test suites works
 

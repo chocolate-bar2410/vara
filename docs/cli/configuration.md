@@ -22,7 +22,7 @@ If no files were given when calling `vara run` it will default to this file.
 
 ```toml
 [project]
-bin = "./tests"
+test = "./tests"
 ```
 
 The directory which contains files used for testing (`.spec.luau` files).  

@@ -9,6 +9,9 @@ ffi
 
 Vara's library for interracting with foreign code.
 
+!!! warning
+    This feature cannot be used until you enable [permissions.ffi](../../cli/configuration.md#permissionsffi)
+
 === "luau"
     ```luau
     local ffi = require("@vara/ffi")

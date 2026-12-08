@@ -8,6 +8,9 @@ net
 </h1>
 Vara's library for networking and creating http clients.
 
+!!! warning
+    This feature cannot be used until you enable [permissions.net](../../cli/configuration.md#permissionsnet)
+
 ---
 
 ## functions
