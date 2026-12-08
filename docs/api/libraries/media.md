@@ -61,7 +61,7 @@ Creates a audio from a File, pathstring or an audio config table.
 |.ogg   | Vorbis, FLAC              | Vorbis only          | :octicons-check-16: |
 |.mkv   | PCM, Vorbis, ADPCM, FLAC  | :octicons-x-16:      | :octicons-check-16: |
 |.webm  | Vorbis, PCM               | :octicons-x-16:      | :octicons-check-16: |
-|.aiff  | Aiff                      | :octicons-x-16:      | :octicons-check-16: |
+|.aiff  | AIFF                      | :octicons-x-16:      | :octicons-check-16: |
 |.mp3   | MP3                       | :octicons-x-16:      | :octicons-check-16: |
 |.aac   | AAC                       | :octicons-x-16:      | :octicons-check-16: |
 |.m4a   | AAC                       | :octicons-x-16:      | :octicons-check-16: |
