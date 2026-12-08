@@ -31,7 +31,7 @@ Add a new command.
 
 First go to `src/commands.luau` and add this just before the return:
 
-```luau
+```luau linenums="1"
 function module.add(args: {string})
     local a = tonumber(args[1]) :: number
     local b = tonumber(args[2]) :: number
@@ -42,7 +42,7 @@ end
 
 Then register than command in `src/main.luau`
 
-```luau hl_lines="14"
+```luau linenums="1" hl_lines="14"
 local system = require("@vara/system")
 const cli = require("./cli")
 const commands = require("./commands")
