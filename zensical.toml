@@ -36,6 +36,7 @@ nav = [
       "api/libraries/task.md",
       "api/libraries/terminal.md",
       "api/libraries/path.md",
+      "api/libraries/ffi.md",
       {"Test" = [
         "api/libraries/test/index.md",
         "api/libraries/test/unit.md"
