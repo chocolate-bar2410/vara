@@ -1,7 +1,7 @@
 --[=[
     @class ffi
 
-    generated library.
+    Built in library for interracting with foriegn code.
 ]=]
 local module = {}
 
@@ -11,7 +11,7 @@ module.Suffix = nil :: string
     @within ffi
     @method DlOpen
 
-    generated function.
+    Opens a foreign library.
 ]=]
 module.DlOpen = function(path: string): ForeignLibrary
     return nil :: unknown
