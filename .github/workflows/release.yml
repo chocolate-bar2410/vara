@@ -19,7 +19,7 @@ jobs:
             suffix: windows-x86_64
           - name: macos
             os: macos-latest
-            suffix: macos-x86_64
+            suffix: macos-arm64
           - name: linux-x86_64
             os: ubuntu-latest
             suffix: linux-x86_64
@@ -42,12 +42,18 @@ jobs:
         fi
 
     - name: zip files
-      shell: bash
+      shell: pwsh
       run: |
-        VERSION="${{ github.ref_name }}"
-        cd target/release
-        zip "vara-${VERSION}-${{ matrix.suffix }}.zip" "$RELEASE_BINARY"
-        echo "ZIP_NAME=vara-${VERSION}-${{ matrix.suffix }}.zip" >> $GITHUB_ENV
+        $VERSION="${{ github.ref_name }}"
+        $ZIP_NAME="vara-${VERSION}-${{ matrix.suffix }}.zip"
+        $BINARY=$env:RELEASE_BINARY
+
+        Compress-Archive `
+        -Path "target/release/$BINARY" `
+        -DestinationPath "target/release/$ZIP_NAME" `
+        -Force
+
+        "ZIP_NAME=${ZIP_NAME}" >> $env:GITHUB_ENV
 
     - name: upload binary
       uses: actions/upload-artifact@v7
