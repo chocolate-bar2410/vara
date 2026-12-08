@@ -6,12 +6,12 @@ Other toolchain managers like rokit can also be used to install vara.
 
 === "ember"
     ```
-    embr tool add chocolate-bar2410/vara
+    embr tool add vara/vara
     ```
 
 === "rokit"
     ```
-    rokit add chocolate-bar2410/vara
+    rokit add vara-runtime/vara
     ```
 
-You can also download the binaries directly from the [github repository](https://github.com/chocolate-bar2410/vara/releases) if you dont already have a toolchain manager.
+You can also download the binaries directly from the [github repository](https://github.com/vara-runtime/vara/releases) if you dont already have a toolchain manager.

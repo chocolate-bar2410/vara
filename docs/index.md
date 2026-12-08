@@ -14,12 +14,12 @@ Turn luau into a language for desktop development.
 
 === "ember"
     ```
-    embr tool add chocolate-bar2410/vara
+    embr tool add vara/vara
     ```
 
 === "rokit"
     ```
-    rokit add chocolate-bar2410/vara
+    rokit add vara-runtime/vara
     ```
 </div>
 <div class="homepage-code_example" markdown>

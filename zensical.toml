@@ -6,8 +6,8 @@ site_author = "chocolate_bar2410"
 
 copyright = "Copyright &copy; 2026 chocolate_bar2410"
 
-repo_url = "https://github.com/chocolate-bar2410/vara"
-repo_name = "chocolate-bar2410/vara"
+repo_url = "https://github.com/vara-runtime/vara"
+repo_name = "https://github.com/vara-runtime/vara"
 # edit_uri = "edit/main/docs/"
 
 nav = [
