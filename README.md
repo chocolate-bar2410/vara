@@ -25,7 +25,7 @@ If you encounter a bug, vunerability or some other issue, please create an issue
 |[VISION.md](VISION.md)  |vision of what the vara should become |
 |[LICENSE.md](LICENSE.md)|file that contains vara's license     |
 
-(dont confuse this with vara's documentation site: https://chocolate-bar2410.github.io/vara/)
+(dont confuse this with vara's documentation site: https://vara-runtime.github.io/vara/
 
 ## Attribution
 [Luau](https://luau.org/) is a trademark of Roblox Corporation. Vara is an independent project and is not affiliated with or endorsed by Roblox or the Luau team.
