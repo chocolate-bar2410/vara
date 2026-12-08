@@ -59,6 +59,7 @@ nav = [
     ]},
   { "CLI" = [
     "cli/index.md",
+    "cli/new.md",
     "cli/run.md",
     "cli/setup.md",
     "cli/compile.md",
