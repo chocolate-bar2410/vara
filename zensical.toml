@@ -86,7 +86,7 @@ extra_css = [
 
 # variant = "classic"
 # custom_dir = "overrides"
-# favicon = "images/favicon.png"
+favicon = "vara_transparent.png"
 language = "en"
 features = [
   "announce.dismiss",
@@ -117,10 +117,10 @@ features = [
   # "toc.integrate",
 ]
 
-# logo = "assets/logo.png"
+logo = "vara_transparent.png"
 
 [project.theme.icon]
-# logo = "lucide/smile"
+# logo = "lucide/smile"c
 repo = "fontawesome/brands/github"
 
 [project.theme.font]
