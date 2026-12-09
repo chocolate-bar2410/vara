@@ -117,7 +117,7 @@ features = [
   # "toc.integrate",
 ]
 
-logo = "vara_transparent.png"
+# logo = "vara.png"
 
 [project.theme.icon]
 # logo = "lucide/smile"c
