@@ -37,6 +37,16 @@ impl ApplicationBuilder {
         Ok(this)
     }
 
+    #[lua(name = "EnableConsoleLog")]
+    fn enable_console_log(this: mlua::AnyUserData) -> mlua::Result<mlua::AnyUserData>{
+        {
+            let mut builder = this.borrow_mut::<ApplicationBuilder>()?;
+            builder.app.log_console_enabled = true
+        }
+
+        Ok(this)
+    }
+
     #[lua(name = "Build")]
     fn build(self: ApplicationBuilder) -> mlua::Result<Application> {
         Ok(self.app)

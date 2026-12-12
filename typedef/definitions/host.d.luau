@@ -24,6 +24,14 @@ declare extern type ApplicationBuilder with
     function SetVersion(self,version: string): ApplicationBuilder
     --[=[
         @within ApplicationBuilder
+        @method EnableConsoleLog
+        @return Itself.
+
+        Enable loggers to output to the console.
+    ]=]
+    function EnableConsoleLog(self): ApplicationBuilder
+    --[=[
+        @within ApplicationBuilder
         @method Build
         @return A new application object.
 
