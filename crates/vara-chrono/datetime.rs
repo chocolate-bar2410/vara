@@ -422,7 +422,7 @@ impl mlua::UserData for DateTime {
             Ok(())
         });
 
-        fields.add_field_method_set("minute", |_, this, value: i64| {
+        fields.add_field_method_set("Minute", |_, this, value: i64| {
             this.minutes = value;
             this.compute_unix();
             Ok(())

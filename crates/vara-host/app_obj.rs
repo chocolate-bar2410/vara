@@ -1,3 +1,5 @@
+use crate::logger::Logger;
+
 
 #[derive(mlua::UserData)]
 pub struct Application{
@@ -11,7 +13,14 @@ pub struct Application{
 
 #[mlua::userdata_impl]
 impl Application {
+    #[lua(name="Logger")]
+    fn new_logger(&self) -> mlua::Result<Logger> {
+        let mut logger = Logger::default();
 
+        logger.log_to_console = self.log_console_enabled;
+
+        Ok(logger)
+    }
 }
 
 impl Default for Application {

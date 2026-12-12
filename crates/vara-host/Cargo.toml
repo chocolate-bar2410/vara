@@ -15,3 +15,4 @@ mlua = { version = "0.12.1", features = [
 ] }
 
 vara_util = { path = "../vara-util" }
+vara_chrono = { path = "../vara-chrono" }

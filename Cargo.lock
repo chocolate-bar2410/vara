@@ -3558,6 +3558,7 @@ name = "vara_host"
 version = "0.0.0"
 dependencies = [
  "mlua",
+ "vara_chrono",
  "vara_util",
 ]
 

@@ -22,7 +22,7 @@ pub fn get_timezone_offset() -> i32{
     timeoffset
 }
 
-fn now(_: &mlua::Lua, _: ()) -> mlua::Result<DateTime> {
+pub fn now(_: &mlua::Lua, _: ()) -> mlua::Result<DateTime> {
     let sys_time: i64 = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(mlua::Error::external)?
