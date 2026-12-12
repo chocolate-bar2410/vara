@@ -12,7 +12,7 @@ use mlua_luau_scheduler::Scheduler;
 use mlua_luau_scheduler::Functions;
 
 const VARA_VERSION: &str = env!("CARGO_PKG_VERSION");
-const VARA_URL: &str = "https://github.com/chocolate_bar2410/vara";
+const VARA_URL: &str = "https://github.com/vara-runtime/vara";
 
 pub struct Runtime {
     pub vm: Lua,
@@ -50,12 +50,14 @@ impl Runtime {
         let media_lib = vara_media::get_module(&self.vm)?;
         let colour_lib = vara_colour::get_module(&self.vm)?;
         let system_lib = vara_system::get_module(&self.vm,&self.args)?;
+        let host_lib = vara_host::get_module(&self.vm)?;
 
         self.vm.register_module("@vara/fs", fs_lib)?;
         self.vm.register_module("@vara/chrono", chrono_lib)?;
         self.vm.register_module("@vara/media", media_lib)?;
         self.vm.register_module("@vara/colour", colour_lib)?;
         self.vm.register_module("@vara/system", system_lib)?;
+        self.vm.register_module("@vara/host", host_lib)?;
 
         if net {
             let net_lib = vara_net::get_module(&self.vm)?;

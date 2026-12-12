@@ -3521,6 +3521,7 @@ dependencies = [
  "vara_colour",
  "vara_ffi",
  "vara_files",
+ "vara_host",
  "vara_media",
  "vara_net",
  "vara_system",
@@ -3549,6 +3550,14 @@ dependencies = [
  "mlua-luau-scheduler",
  "notify",
  "vara_chrono",
+ "vara_util",
+]
+
+[[package]]
+name = "vara_host"
+version = "0.0.0"
+dependencies = [
+ "mlua",
  "vara_util",
 ]
 
