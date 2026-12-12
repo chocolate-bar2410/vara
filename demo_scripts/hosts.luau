@@ -1,7 +1,9 @@
 const host = require("@vara/host")
 
-local appBuilder = host.ApplicationBuilder()
+local app = host.ApplicationBuilder()
+:SetName("Test Application")
+:Build()
 
-appBuilder:SetName("Test Application")
 
-print(appBuilder)
+
+print(app.Name)

@@ -4,15 +4,23 @@
     A class for building application objects.
 ]=]
 declare extern type ApplicationBuilder with
-    
     --[=[
         @within ApplicationBuilder
+        @method SetName
         @param name The name of the application.
         @return Itself.
 
         Sets the name for the application.
     ]=]
     function SetName(self,name: string): ApplicationBuilder
+    --[=[
+        @within ApplicationBuilder
+        @method Build
+        @return A new application object.
+
+        Builds a new application object.
+    ]=]
+    function Build(self): Application
 end
 
 --[=[
@@ -21,5 +29,5 @@ end
     A class for managing applications.
 ]=]
 declare extern type Application with
-
+    read Name: string
 end

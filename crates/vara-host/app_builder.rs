@@ -1,3 +1,5 @@
+use crate::app_obj::Application;
+
 #[derive(mlua::UserData)]
 pub struct ApplicationBuilder{
     #[lua(skip)]
@@ -13,6 +15,7 @@ impl ApplicationBuilder {
         Self { name: String::from("Vara App") }
     }
 
+    #[lua(name = "SetName")]
     fn set_name(this: mlua::AnyUserData,name: String) -> mlua::Result<mlua::AnyUserData>{
         {
             let mut builder = this.borrow_mut::<ApplicationBuilder>()?;
@@ -20,6 +23,11 @@ impl ApplicationBuilder {
         }
 
         Ok(this)
+    }
+
+    #[lua(name = "Build")]
+    fn build(self: ApplicationBuilder) -> mlua::Result<Application> {
+        Ok(Application::new(&self.name))
     }
 
 
