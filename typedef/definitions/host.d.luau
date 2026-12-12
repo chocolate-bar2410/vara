@@ -15,6 +15,15 @@ declare extern type ApplicationBuilder with
     function SetName(self,name: string): ApplicationBuilder
     --[=[
         @within ApplicationBuilder
+        @method SetVersion
+        @param version The version of the application.
+        @return Itself.
+
+        Sets the version for the application.
+    ]=]
+    function SetVersion(self,version: string): ApplicationBuilder
+    --[=[
+        @within ApplicationBuilder
         @method Build
         @return A new application object.
 
@@ -30,4 +39,5 @@ end
 ]=]
 declare extern type Application with
     read Name: string
+    read Version: string
 end

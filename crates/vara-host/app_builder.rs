@@ -3,7 +3,7 @@ use crate::app_obj::Application;
 #[derive(mlua::UserData)]
 pub struct ApplicationBuilder{
     #[lua(skip)]
-    name: String
+    app: Application
 
 }
 
@@ -12,14 +12,26 @@ impl ApplicationBuilder {
 
     #[lua(skip)]
     pub fn new() -> Self {
-        Self { name: String::from("Vara App") }
+        Self { 
+            app: Application::default()
+        }
     }
 
     #[lua(name = "SetName")]
     fn set_name(this: mlua::AnyUserData,name: String) -> mlua::Result<mlua::AnyUserData>{
         {
             let mut builder = this.borrow_mut::<ApplicationBuilder>()?;
-            builder.name = name
+            builder.app.name = name
+        }
+
+        Ok(this)
+    }
+
+    #[lua(name = "SetVersion")]
+    fn set_version(this: mlua::AnyUserData,version: String) -> mlua::Result<mlua::AnyUserData>{
+        {
+            let mut builder = this.borrow_mut::<ApplicationBuilder>()?;
+            builder.app.version = version
         }
 
         Ok(this)
@@ -27,7 +39,7 @@ impl ApplicationBuilder {
 
     #[lua(name = "Build")]
     fn build(self: ApplicationBuilder) -> mlua::Result<Application> {
-        Ok(Application::new(&self.name))
+        Ok(self.app)
     }
 
 
