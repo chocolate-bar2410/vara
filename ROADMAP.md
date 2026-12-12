@@ -1,32 +1,5 @@
 ## todo
 
-### v0.4.0
-- [x] configuration
-    - [x] .toml config file
-    - [x] directories
-    - [x] permissions
-- [x] standard library
-    - [x] FFI
-        - [x] suffix
-        - [x] DLL loading
-        - [x] calling from C ABI
-            - [x] function definitions
-        - [x] strings 
-    - [x] media
-        - [x] audio
-            - [x] larger decoding support (.mp3, .m4a)
-            - [x] .ogg vorbis encoding
-            - [x] mono -> stereo
-    - [x] IO
-        - [x] read async io with timeout
-- [x] CLI
-    - [x] scaffolds
-        - [x] console project
-        - [x] library project
-        - [x] cli project
-        - [x] desktop app project
-    - [x] better theming
-
 ### v0.5.0
 - [ ] standard library
     - [ ] Application builder
@@ -36,8 +9,13 @@
     - [ ] networking
         - [ ] websockets
         - [ ] UDP
-    - [ ] official extension importing
-        - [ ] qt support
+    - [ ] serde rework
+        - [ ] cryptography
+        - [ ] OAuth
+        - [ ] CSV
+        - [ ] parquet
+    - [ ] UI
+        - [ ] iced?
     
 
 ### do at a later veresion
