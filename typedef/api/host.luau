@@ -1,7 +1,7 @@
 --[=[
     @class host
 
-    Inbuilt library for managing logging, diagnostics, lifetimes and more.
+    Inbuilt library for managing logging, diagnostics, lifetime events and more.
 ]=]
 local module = {}
 
