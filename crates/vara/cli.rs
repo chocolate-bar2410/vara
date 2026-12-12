@@ -60,7 +60,7 @@ enum Commands {
     Run {
         path: Option<PathBuf>,
 
-        #[arg(last=true, allow_hyphen_values = true)]
+        #[arg(allow_hyphen_values = true)]
         args: Vec<String>,
     },
     /// Setups up LSP/editor configurations.
