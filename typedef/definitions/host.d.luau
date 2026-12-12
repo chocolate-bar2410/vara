@@ -4,7 +4,15 @@
     A class for building application objects.
 ]=]
 declare extern type ApplicationBuilder with
+    
+    --[=[
+        @within ApplicationBuilder
+        @param name The name of the application.
+        @return Itself.
 
+        Sets the name for the application.
+    ]=]
+    function SetName(self,name: string): ApplicationBuilder
 end
 
 --[=[

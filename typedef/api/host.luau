@@ -7,11 +7,11 @@ local module = {}
 
 --[=[
     @within host
-    @method example
+    @method ApplicationBuilder
 
-    generated function.
+    Creates a new application builder.
 ]=]
-module.example = function()
+module.ApplicationBuilder = function() : ApplicationBuilder
     return nil :: unknown
 end
 
